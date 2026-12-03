@@ -1,0 +1,65 @@
+{
+  "products": [
+    {
+      "title": "Golden Retriever Coat Hook",
+      "slug": "golden-retriever-coat-hook",
+      "tagline": "A very good boy who holds your leash and never once asks to go out.",
+      "description": [
+        "A low-poly golden retriever for the wall by your door. His tail is the hook: hand him a leash, a jacket, or a tote, and he holds it, tail up, for as long as you need. He does not shed. He does not beg. He will wait by the door for the rest of his life.",
+        "He mounts on a small hidden cleat and locks in place with one bolt from underneath, so an enthusiastic coat can't knock him off the wall. Nothing shows from the front but dog.",
+        "Ships with everything to hang him: two wall screws, two drywall anchors, the locking bolt and washer, the hex key to turn it, and a printed install card. About ten minutes with a drill.",
+        "Approximately 5.3 × 4.4 × 2.4 in (136 × 112 × 61 mm). Gold PLA, designed and 3D printed in our studio one at a time, with a brass threaded insert set by hand. Indoor use. Made to order; ships in 3–5 business days."
+      ],
+      "category": "other",
+      "priceCents": 2000,
+      "status": "available",
+      "stock": 2,
+      "featured": false,
+      "tags": [
+        "3d printed",
+        "coat hook",
+        "golden retriever",
+        "dog",
+        "wall hook",
+        "home object",
+        "low poly"
+      ],
+      "seo": {
+        "metaTitle": "Golden Retriever Coat Hook — fattamano",
+        "metaDescription": "A low-poly 3D-printed golden retriever whose tail is a coat and leash hook. Hidden wall cleat, one-bolt lock, full mounting kit included. Made to order."
+      },
+      "imagePaths": [
+        {
+          "path": "../../apps/fattamano/design/products/golden-retriever-coat-hook/01-hero-on-wall.jpg",
+          "alt": "A gold low-poly 3D-printed golden retriever mounted on a pale wall, tail raised as a hook",
+          "caption": "On duty by the door. The tail is the hook."
+        },
+        {
+          "path": "../../apps/fattamano/design/products/golden-retriever-coat-hook/02-holding-a-sweater.jpg",
+          "alt": "The gold retriever on the wall holding a grey knit sweater from its raised tail",
+          "caption": "Hand him a sweater. He has nowhere else to be."
+        },
+        {
+          "path": "../../apps/fattamano/design/products/golden-retriever-coat-hook/02-dog-and-cleat-scale.jpg",
+          "alt": "The gold retriever lying on a cutting mat with a ruler, next to its small wall cleat",
+          "caption": "The dog and his cleat, with a ruler for scale."
+        },
+        {
+          "path": "../../apps/fattamano/design/products/golden-retriever-coat-hook/04-cleat-on-wall.jpg",
+          "alt": "A small gold plastic cleat screwed to a wall with two flat-head screws",
+          "caption": "Step one: two screws, one cleat. The dog hides it completely."
+        },
+        {
+          "path": "../../apps/fattamano/design/products/golden-retriever-coat-hook/03-back-receiver.jpg",
+          "alt": "The back of the retriever showing the pocket that drops over the wall cleat",
+          "caption": "The back drops over the cleat and sits flat to the wall."
+        },
+        {
+          "path": "../../apps/fattamano/design/products/golden-retriever-coat-hook/05-lock-bolt-underneath.jpg",
+          "alt": "View up into the underside of the retriever showing the locking bolt head",
+          "caption": "One bolt from underneath locks him on. Out of sight."
+        }
+      ]
+    }
+  ]
+}
