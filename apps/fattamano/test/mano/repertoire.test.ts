@@ -22,8 +22,8 @@ describe('M.A.N.O. on the shop floor', () => {
     expect(productCue('the-cloud-locally-hosted')).toBe('cloud');
     expect(productCue('new-print', 'sticker')).toBe('sticker');
     expect(productCue('new-print')).toBe('object');
-    expect(['all', 'sticker', 'physical', 'real-fake-ads', undefined, 'unknown'].map(filterCue))
-      .toEqual(['all', 'stickers', 'objects', 'archive', undefined, undefined]);
+    expect(['all', 'sticker', 'physical', undefined, 'unknown'].map(filterCue))
+      .toEqual(['all', 'stickers', 'objects', undefined, undefined]);
   });
 
   it('keeps the settled perch clear of the cursor and the balloon turned into the viewport', () => {

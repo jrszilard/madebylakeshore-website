@@ -12,20 +12,38 @@ if (publishableKey && !/^pk_(live|test)_/.test(publishableKey)) {
   throw new Error('PUBLIC_STRIPE_PUBLISHABLE_KEY must be a Stripe publishable key (pk_live_... or pk_test_...)');
 }
 
+const SITE_URL = 'https://fattamano.com';
+
 // Hosted on Cloudflare Workers since the move from Vercel (2026-11): see wrangler.jsonc beside this file.
 // @astrojs/cloudflare 11 is the adapter line for Astro 4.
 export default defineConfig({
-  site: 'https://fattamano.com',
+  site: SITE_URL,
   integrations: [
     tailwind(),
     react(),
     sitemap({
-      filter: (page) => !page.includes('/api/'),
-      changefreq: 'weekly',
-      priority: 0.7,
-      lastmod: new Date(),
+      filter: (page) =>
+        !page.includes('/api/') &&
+        !page.includes('/checkout') &&
+        !page.endsWith('.xml') &&
+        !page.endsWith('.txt'),
+      serialize(item) {
+        // Normalize URLs to match our slashless canonical links (root keeps '/').
+        const normalizedUrl =
+          item.url === `${SITE_URL}/` ? item.url : item.url.replace(/\/+$/, '');
+        let priority = 0.7;
+        if (normalizedUrl === `${SITE_URL}/`) priority = 1.0;
+        else if (normalizedUrl === `${SITE_URL}/things` || normalizedUrl.startsWith(`${SITE_URL}/things/`)) priority = 0.9;
+        else if (normalizedUrl === `${SITE_URL}/notes` || normalizedUrl.startsWith(`${SITE_URL}/notes/`) || normalizedUrl === `${SITE_URL}/faq`) priority = 0.8;
+
+        return {
+          url: normalizedUrl,
+          changefreq: 'weekly',
+          priority,
+        };
+      },
     }),
-    // Keeps fattamano.com/wewantdeadpeople (no trailing slash, as printed on the stickers) answering directly.
+    // Keeps slashless URLs answering directly with 200 (no redirect hop).
     slashlessPages(),
   ],
   output: 'hybrid',

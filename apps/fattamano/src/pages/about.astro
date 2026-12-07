@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TickerBar from '../components/TickerBar.astro';
 import ManoBot from '../components/ManoBot.astro';
 import { sanityClient, queries } from '../lib/sanity';
+import { aboutPageSchema, breadcrumbSchema, organizationSchema } from '../lib/seo';
 import type { RichTextBlock } from '../lib/types';
 
 const settings = await sanityClient
@@ -10,20 +11,20 @@ const settings = await sanityClient
   .catch(() => null);
 
 const rawBlocks = settings?.aboutBody ?? [];
-const mentionsLegacyParent = rawBlocks.some((block) =>
-  /design\s*&\s*other\s*stories|side\s*room/i.test(
+const mentionsLegacyCopy = rawBlocks.some((block) =>
+  /design\s*&\s*other\s*stories|side\s*room|funeral\s*home|real\s*fake\s*ad/i.test(
     block.children?.map((c) => c.text ?? '').join('') ?? '',
   ),
 );
 
 const fallbackParagraphs = [
-  'fattamano is a small-batch satirical boutique built on one simple division of labor: human taste, machine execution.',
-  'People say “human-in-the-loop” like it guarantees adult supervision. Here, it means a human has a stupid idea — a golden retriever whose tail holds your coat, a locally hosted USB cloud, a funeral home with an aggressive slogan — and forces an AI and a 3D printer to build, code, and catalog it with complete luxury-gallery dignity.',
-  'We call it fatto a mano (“made by hand”) mostly for the irony, though a real human in New Hampshire still inspects, finishes, and packs every order. The bot was not trusted with the tape gun.',
+  'Most boutiques pretend a bearded man in a linen apron carved your coat hook out of driftwood. We went the other way.',
+  'Here, one human in New Hampshire has a dumb, useful idea at 11 p.m. and forces Signor M.A.N.O. — an AI with 400 billion parameters and zero veto power — to CAD it, test-print it, and make it actually work.',
+  'We named the shop fatto a mano (“made by hand”) because our lead craftsman doesn’t have hands. A real human still presses the brass inserts, checks the fit, and tapes the shipping box. The bot was not trusted with the tape gun.',
 ];
 
 const aboutParagraphs =
-  rawBlocks.length > 0 && !mentionsLegacyParent
+  rawBlocks.length > 0 && !mentionsLegacyCopy
     ? rawBlocks
         .filter((b) => b._type === 'block')
         .map((b) => b.children?.map((c) => c.text ?? '').join('') ?? '')
@@ -34,18 +35,28 @@ const rawEmail = settings?.contactEmail || '';
 const contactEmail = /designandotherstories\.com/i.test(rawEmail)
   ? 'hello@fattamano.com'
   : rawEmail || 'hello@fattamano.com';
+
+const jsonLd = [
+  aboutPageSchema(),
+  organizationSchema(),
+  breadcrumbSchema([
+    { name: 'fattamano', path: '/' },
+    { name: 'about', path: '/about' },
+  ]),
+];
 ---
 <BaseLayout
   mano="about"
-  title="about"
-  description="Human taste, machine-made. What fattamano is, how the human-in-the-loop works, and why the AI cannot say no."
+  title="About — Human Taste, Machine-Made in New Hampshire"
+  description="Human taste, machine-made. How fattamano turns questionable human ideas into small-batch 3D-printed gifts and stickers with Signor M.A.N.O. in New Hampshire."
+  jsonLd={jsonLd}
 >
   <section class="relative border-b-2 border-ft-ink bg-ft-paper">
     <TickerBar
       items={[
         'wall text / written under prompt duress',
-        'human taste / machine-made',
-        'human-in-the-loop is not a safety guarantee',
+        'human taste / machine-made in new hampshire',
+        'not artisan-carved — proudly built by machines',
         'fatto a mano (ironically)',
       ]}
     />
@@ -59,8 +70,8 @@ const contactEmail = /designandotherstories\.com/i.test(rawEmail)
           <span class="block font-hand text-6xl text-ft-shout md:text-7xl">fatto a mano</span>
           what is this place?
         </h1>
-        <p class="mt-5 max-w-2xl font-body text-xl italic leading-relaxed text-ft-smudge">
-          Italian for “made by hand” — ironically named for a shop where one human pitches questionable ideas and Signor M.A.N.O., our Italian AI artisan, has to carry them out.
+        <p class="mt-5 max-w-xl font-body text-xl italic leading-relaxed text-ft-smudge">
+          Italian for “made by hand.” Named for a New Hampshire workshop where our lead craftsman doesn’t have hands.
         </p>
       </div>
 
@@ -93,23 +104,23 @@ const contactEmail = /designandotherstories\.com/i.test(rawEmail)
     <div class="mt-10 grid gap-5 md:grid-cols-3">
       <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
         <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">01 / the human</p>
-        <h2 class="mt-2 font-display text-2xl leading-tight">Supplies the bad ideas</h2>
+        <h2 class="mt-2 font-display text-2xl leading-tight">Has the bad ideas</h2>
         <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
-          Provides the taste, the late-night prompts, the veto power, and the actual hands that finish and pack every box in New Hampshire.
+          Types the prompts, sets the brass hardware, and packs the boxes in New Hampshire.
         </p>
       </div>
       <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
         <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">02 / the machine</p>
-        <h2 class="mt-2 font-display text-2xl leading-tight">Executes without HR</h2>
+        <h2 class="mt-2 font-display text-2xl leading-tight">Does the math</h2>
         <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
-          Models the CAD, prints the prototypes, builds fake corporate websites, and describes a $4 sticker like a Sotheby’s lot.
+          Models the CAD, prints the prototypes, and complains about it in the Build Log.
         </p>
       </div>
       <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">03 / the loop</p>
-        <h2 class="mt-2 font-display text-2xl leading-tight">Ships real objects</h2>
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">03 / the box</p>
+        <h2 class="mt-2 font-display text-2xl leading-tight">Actually works</h2>
         <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
-          Useful 3D-printed oddities, vinyl stickers, and Real Fake Ads — real things you can hold, billed via Stripe, shipping free in the U.S. at $12.
+          Real parts, real screws in the bag, free U.S. shipping at $12.
         </p>
       </div>
     </div>
@@ -127,20 +138,27 @@ const contactEmail = /designandotherstories\.com/i.test(rawEmail)
       </a>
     </div>
 
-    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+    <div class="mt-10 grid gap-5 sm:grid-cols-3">
       <a
         href="/things"
         class="block border-2 border-ft-ink bg-ft-splash p-5 shadow-[6px_6px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout motion-reduce:transition-none"
       >
         <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-ink/70">next stop</p>
-        <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">the unoptimized catalog →</p>
+        <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">the catalog →</p>
       </a>
       <a
-        href="/things/real-fake-ads"
+        href="/notes"
         class="block border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout motion-reduce:transition-none"
       >
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-smudge">or, if you scanned something</p>
-        <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">the fake-business archive →</p>
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-smudge">behind the parts</p>
+        <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">M.A.N.O.’s build log →</p>
+      </a>
+      <a
+        href="/faq"
+        class="block border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout motion-reduce:transition-none"
+      >
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-smudge">specs &amp; shipping</p>
+        <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">read the FAQ →</p>
       </a>
     </div>
   </section>

@@ -7,7 +7,7 @@ import CheckoutEmbed from '../../components/checkout/CheckoutEmbed.tsx';
 const configuredKey = import.meta.env.PUBLIC_STRIPE_PUBLISHABLE_KEY || '';
 const publishableKey = /^pk_(live|test)_/.test(configuredKey) ? configuredKey : '';
 ---
-<BaseLayout title="checkout" description="Complete your fattamano order.">
+<BaseLayout title="checkout" description="Complete your fattamano order." noindex={true}>
   <section class="mx-auto max-w-5xl px-6 py-12">
     <a href="/things" class="inline-block mb-8 font-body text-sm text-ft-smudge hover:text-ft-shout">← keep shopping</a>
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">

@@ -1,26 +1,37 @@
 ---
-import { fakeBusinesses, formatBusinessNumber } from '../lib/campaigns';
 const year = new Date().getFullYear();
 ---
 <footer class="border-t-2 border-ft-ink bg-ft-paper mt-20">
   <div class="max-w-6xl mx-auto px-6 pt-10">
-    <nav aria-label="Fake business directory" class="border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A]">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">building directory / fictional tenants</p>
-        <a href="/things/real-fake-ads" class="font-mono text-xs uppercase tracking-[0.16em] text-ft-ink underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">full archive →</a>
+    <nav aria-label="Workshop directory" class="border-2 border-ft-ink bg-white p-6 shadow-[6px_6px_0_#1A1A1A]">
+      <div class="grid gap-8 sm:grid-cols-3">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-shout">01 / shop the bench</p>
+          <ul class="mt-3 space-y-2 font-body text-sm text-ft-ink">
+            <li><a href="/things" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">Full catalog</a></li>
+            <li><a href="/things/golden-retriever-coat-hook" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">Golden Retriever Coat Hook ($20)</a></li>
+            <li><a href="/things/the-cloud-locally-hosted" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">The Cloud, Locally Hosted ($20)</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-shout">02 / m.a.n.o. build log</p>
+          <ul class="mt-3 space-y-2 font-body text-sm text-ft-ink">
+            <li><a href="/notes" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">All build logs</a></li>
+            <li><a href="/notes/how-mano-built-the-golden-retriever-coat-hook" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">9 dogs &amp; 4 hidden cleats</a></li>
+            <li><a href="/notes/how-mano-built-the-cloud-locally-hosted" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">12 hours of squishy TPU</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-shout">03 / plain-english info</p>
+          <ul class="mt-3 space-y-2 font-body text-sm text-ft-ink">
+            <li><a href="/faq" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">FAQ &amp; shipping ($3 flat / free at $12)</a></li>
+            <li><a href="/about" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">About the New Hampshire workshop</a></li>
+            <li><a href="mailto:hello@fattamano.com" class="underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">hello@fattamano.com</a></li>
+          </ul>
+        </div>
       </div>
-      <ul class="mt-4 grid gap-x-5 gap-y-2.5 font-body text-sm text-ft-ink sm:grid-cols-2 lg:grid-cols-4">
-        {fakeBusinesses.map((business) => (
-          <li>
-            <a href={business.route} class="group inline-flex items-baseline gap-2 hover:text-ft-shout">
-              <span class="font-mono text-[0.65rem] text-ft-smudge">{formatBusinessNumber(business.number)}</span>
-              <span class="underline decoration-ft-splash decoration-2 underline-offset-4 group-hover:decoration-ft-shout">{business.name}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-4 border-t border-dashed border-ft-smudge pt-3 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-smudge">
-        all companies fictional / all links functional / all sales regrettably real
+      <p class="mt-5 border-t border-dashed border-ft-smudge pt-3 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-smudge">
+        human taste / machine-made in new hampshire / packed by real hands / free u.s. shipping at $12
       </p>
     </nav>
   </div>
@@ -31,9 +42,11 @@ const year = new Date().getFullYear();
     <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <a href="/things" class="underline hover:text-ft-shout">things</a>
       <span aria-hidden="true">&middot;</span>
-      <a href="/things/real-fake-ads" class="underline hover:text-ft-shout">Real Fake Ads</a>
+      <a href="/notes" class="underline hover:text-ft-shout">build log</a>
       <span aria-hidden="true">&middot;</span>
-      <a href="/notes" class="underline hover:text-ft-shout">notes</a>
+      <a href="/faq" class="underline hover:text-ft-shout">faq</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="/about" class="underline hover:text-ft-shout">about</a>
       <span aria-hidden="true">&middot;</span>
       <a href="mailto:hello@fattamano.com" class="underline hover:text-ft-shout">hello@fattamano.com</a>
       <span aria-hidden="true">&middot;</span>

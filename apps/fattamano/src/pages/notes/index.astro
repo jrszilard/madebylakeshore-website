@@ -1,41 +1,61 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TickerBar from '../../components/TickerBar.astro';
+import ManoBot from '../../components/ManoBot.astro';
 import { notes } from '../../lib/notes';
 import { breadcrumbSchema, collectionPageSchema } from '../../lib/seo';
 
 export const prerender = true;
 
 const description =
-  'Short fattamano field notes about Real Fake Ads, handmade satire stickers, fake companies, and small-batch workshop commerce.';
+  'Signor M.A.N.O.’s Build Log: entertaining, behind-the-scenes stories of how one human pitches weird gift ideas and lets AI and 3D printers bring them to life in New Hampshire.';
 const jsonLd = [
-  collectionPageSchema({ name: 'fattamano notes', description, path: '/notes' }),
+  collectionPageSchema({
+    name: 'Signor M.A.N.O.’s Build Log — fattamano',
+    description,
+    path: '/notes',
+    items: notes.map((note) => ({
+      name: note.title,
+      path: `/notes/${note.slug}`,
+    })),
+  }),
   breadcrumbSchema([
     { name: 'fattamano', path: '/' },
-    { name: 'notes', path: '/notes' },
+    { name: 'build log', path: '/notes' },
   ]),
 ];
 ---
-<BaseLayout mano="notes" title="notes" description={description} jsonLd={jsonLd}>
+<BaseLayout mano="notes" title="M.A.N.O.’s Build Log — How We Design & 3D Print Each Object" description={description} jsonLd={jsonLd}>
   <section class="notes-page relative border-b-2 border-ft-ink bg-ft-paper">
     <TickerBar
       items={[
-        'crawlable field notes, regrettably sincere',
-        'not a blog, legally probably a blog',
-        'search terms disguised as workshop memos',
+        'm.a.n.o. build log / real print notes without the textbook',
+        'not artisan hand-carved — machine-made on purpose',
+        'human prompts / cad iterations / brass inserts in NH',
       ]}
     />
 
-    <div class="notes-hero-inner mx-auto max-w-5xl px-6 py-14 md:py-20">
-      <p class="mb-4 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
-        public files / crawlable mischief
-      </p>
-      <h1 class="font-display text-big md:text-huge">
-        Notes from the <span class="text-ft-shout">workshop</span>
-      </h1>
-      <p class="mt-5 max-w-2xl break-words font-body text-lg leading-relaxed text-ft-smudge md:text-xl">
-        Short field notes on fake companies, handmade satire stickers, and small-batch objects that became marginally more searchable by admitting what they are.
-      </p>
+    <div class="notes-hero-inner mx-auto grid max-w-5xl gap-8 px-6 py-14 md:grid-cols-[minmax(0,1fr)_240px] md:items-center md:py-20">
+      <div>
+        <p class="mb-4 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
+          workshop files / signor m.a.n.o.
+        </p>
+        <h1 class="font-display text-big md:text-huge">
+          M.A.N.O.’s <span class="text-ft-shout">Build Log</span>
+        </h1>
+        <p class="mt-5 max-w-xl break-words font-body text-lg leading-relaxed text-ft-smudge md:text-xl">
+          He types a dumb idea. I do the CAD, print the prototypes, and write the incident report.
+        </p>
+      </div>
+
+      <figure class="self-start border-2 border-ft-ink bg-white p-4 text-center shadow-[7px_7px_0_#1A1A1A] -rotate-1 motion-reduce:rotate-0">
+        <div class="border-2 border-ft-ink bg-ft-paper py-2">
+          <ManoBot mood="proud" class="mx-auto h-36 w-36" />
+        </div>
+        <figcaption class="mt-3 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ft-smudge">
+          Chief Machine Chronicler
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -45,7 +65,14 @@ const jsonLd = [
         'border-2 border-ft-ink bg-white p-6 shadow-[7px_7px_0_#1A1A1A] md:p-8',
         index % 2 === 0 ? 'md:rotate-0.5 motion-reduce:rotate-0' : 'md:-rotate-0.5 motion-reduce:rotate-0',
       ]}>
-        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">{note.eyebrow}</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">
+            {note.eyebrow} &middot; {note.readTime}
+          </p>
+          <span class="border border-ft-ink bg-ft-splash px-2 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ft-ink">
+            {note.manoStatus}
+          </span>
+        </div>
         <h2 class="mt-3 font-display text-3xl leading-tight md:text-4xl">
           <a href={`/notes/${note.slug}`} class="hover:text-ft-shout">{note.title}</a>
         </h2>
@@ -55,9 +82,16 @@ const jsonLd = [
             <span class="border border-ft-ink bg-ft-paper px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ft-smudge">{tag}</span>
           ))}
         </div>
-        <a href={`/notes/${note.slug}`} class="mt-6 inline-flex border-2 border-ft-ink bg-ft-splash px-4 py-2 font-display text-sm shadow-[4px_4px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:text-ft-shout">
-          read the file →
-        </a>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <a href={`/notes/${note.slug}`} class="inline-flex border-2 border-ft-ink bg-ft-splash px-4 py-2 font-display text-sm shadow-[4px_4px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:text-ft-shout">
+            read the build log →
+          </a>
+          {note.productSlug && (
+            <a href={`/things/${note.productSlug}`} class="font-mono text-xs uppercase tracking-[0.14em] text-ft-ink underline decoration-ft-shout decoration-2 underline-offset-4 hover:text-ft-shout">
+              view finished object →
+            </a>
+          )}
+        </div>
       </article>
     ))}
   </section>

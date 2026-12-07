@@ -5,18 +5,25 @@ import AddToCartButton from '../../components/cart/AddToCartButton.tsx';
 import ProductGrid from '../../components/ProductGrid.astro';
 import { sanityClient, queries, urlFor } from '../../lib/sanity';
 import { formatCategory, formatPrice } from '../../lib/format';
+import {
+  filterActiveProducts,
+  getProductSpec,
+  productMetaDescription,
+  sanitizeProductBlocks,
+} from '../../lib/catalog';
+import { getNoteBySlug } from '../../lib/notes';
 import { productCue } from '../../lib/mano/repertoire';
 import type { FattamanoProduct, FattamanoSettings, SanityImageLike } from '../../lib/types';
-import { breadcrumbSchema, productSchema } from '../../lib/seo';
+import { breadcrumbSchema, faqPageSchema, productSchema } from '../../lib/seo';
 import { productOgImagePath } from '../../lib/ogImage';
-import { getCampaignByProductSlug, getCampaignByRoute } from '../../lib/campaigns';
 
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const products = await sanityClient
+  const rawProducts = await sanityClient
     .fetch<FattamanoProduct[]>(queries.allFattamanoProducts)
-    .catch(() => []);
+    .catch(() => [] as FattamanoProduct[]);
+  const products = filterActiveProducts(rawProducts);
   return products.map((p) => ({
     params: { slug: p.slug.current },
     props: { product: p },
@@ -26,13 +33,18 @@ export async function getStaticPaths() {
 const { product } = Astro.props as { product: FattamanoProduct };
 
 // Re-fetch with full details (description blocks, seo) + settings + catalog for related items
-const [full, settings, allProducts] = await Promise.all([
+const [full, settings, rawAllProducts] = await Promise.all([
   sanityClient
     .fetch<FattamanoProduct>(queries.fattamanoProductBySlug, { slug: product.slug.current })
     .catch(() => product),
   sanityClient.fetch<FattamanoSettings | null>(queries.fattamanoSettings).catch(() => null),
   sanityClient.fetch<FattamanoProduct[]>(queries.allFattamanoProducts).catch(() => [] as FattamanoProduct[]),
 ]);
+
+const allProducts = filterActiveProducts(rawAllProducts);
+const spec = getProductSpec(full.slug.current, full.category);
+const buildLog = spec.buildLogSlug ? getNoteBySlug(spec.buildLogSlug) : undefined;
+const descriptionParagraphs = sanitizeProductBlocks(full.description);
 
 const rawEmail = settings?.contactEmail || '';
 const contactEmail = /designandotherstories\.com/i.test(rawEmail)
@@ -71,15 +83,10 @@ function statusOverlay(status: FattamanoProduct['status']): string {
 }
 
 const metaTitle = full?.seo?.metaTitle || full?.title;
-const metaDescription =
-  full?.seo?.metaDescription || full?.tagline || `${full?.title} — small-batch made by fattamano.`;
+const metaDescription = productMetaDescription(full);
 
 // Built alongside this page by src/pages/og/[slug].png.ts.
 const ogImagePath = productOgImagePath(product.slug.current);
-// Campaign membership comes from Sanity (fattamanoProduct.campaign) or the registry productRoute.
-const campaign =
-  (full?.campaign ? getCampaignByRoute(`/${full.campaign}`) : undefined) ??
-  getCampaignByProductSlug(full.slug.current);
 
 const liveAvailable = full.status === 'available' && Boolean(full.buyUrl || (full.stock ?? 0) > 0);
 const lowStock = liveAvailable && typeof full.stock === 'number' && full.stock <= 5;
@@ -90,19 +97,20 @@ const qualifiesForFreeShipping =
   typeof full.priceCents === 'number' &&
   full.priceCents >= freeShippingThresholdCents;
 
-// Related objects: prioritize same category first, then backfill from other catalog items so we always show a balanced 3-card row.
+// Related objects: prioritize same category first, then backfill from other active catalog items.
 const others = allProducts.filter((candidate) => candidate._id !== full._id);
 const sameCategory = others.filter((candidate) => candidate.category === full.category);
 const otherCategories = others.filter((candidate) => candidate.category !== full.category);
 const related = [...sameCategory, ...otherCategories].slice(0, 3);
 
-const jsonLd = [
-  productSchema(full),
+const jsonLd: Array<Record<string, unknown>> = [
+  productSchema(full, settings),
   breadcrumbSchema([
     { name: 'fattamano', path: '/' },
     { name: 'things', path: '/things' },
     { name: full.title, path: `/things/${full.slug.current}` },
   ]),
+  ...(spec.faqs.length > 0 ? [faqPageSchema(spec.faqs)] : []),
 ];
 ---
 <BaseLayout mano={productCue(full.slug.current, full.category)} title={metaTitle} description={metaDescription} ogImagePath={ogImagePath} jsonLd={jsonLd}>
@@ -118,7 +126,7 @@ const jsonLd = [
     </nav>
 
     <div class="grid md:grid-cols-2 gap-10 items-start">
-      <div>
+      <div class="md:sticky md:top-24">
         {heroUrl && (
           <div class:list={[
             'border-2 border-ft-ink shadow-[6px_6px_0_#1A1A1A] overflow-hidden',
@@ -152,7 +160,7 @@ const jsonLd = [
               >
                 <img
                   src={entry.thumb}
-                  alt=""
+                  alt={entry.alt}
                   class:list={[
                     'block w-full aspect-square',
                     isSticker ? 'object-contain p-1.5 bg-[#f4f1e8]' : 'object-cover',
@@ -186,7 +194,7 @@ const jsonLd = [
       </div>
 
       <div class="flex flex-col">
-        <p class="font-mono uppercase tracking-[0.2em] text-xs text-ft-smudge">{categoryLabel}</p>
+        <p class="font-mono uppercase tracking-[0.2em] text-xs text-ft-smudge">{spec.schemaCategory}</p>
         <h1 class="font-display text-big mt-2 leading-tight">{full.title}</h1>
         {full.tagline && (
           <p class="font-hand text-3xl text-ft-ink mt-3 leading-snug">{full.tagline}</p>
@@ -264,39 +272,85 @@ const jsonLd = [
           </div>
         )}
 
-        {campaign && (
-          <div class="mt-6 border-2 border-ft-ink bg-ft-splash p-5 shadow-[6px_6px_0_#1A1A1A]">
-            <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-ink/75">Real Fake Ads provenance</p>
-            <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">
-              {isSticker ? 'Sticker available. Company unavailable.' : 'Artifact available. Company unavailable.'}
-            </p>
-            <p class="mt-2 font-body text-sm leading-relaxed text-ft-ink/85">
-              {isSticker
-                ? `This sticker advertises ${campaign.name}, a business that does not exist. Stick it on a laptop and become difficult to explain. Three $4 stickers unlock free U.S. shipping.`
-                : `This object is the real-world flagship of ${campaign.name}, a fictional institution from our Real Fake Ads archive. The department is imaginary; the object is very real.`}
-            </p>
-            <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              <a href={campaign.route} class="inline-flex font-display text-ft-shout underline decoration-2 underline-offset-4 hover:text-ft-ink">
-                Visit {campaign.shortName} HQ (fake) →
-              </a>
-              <a href="/things/real-fake-ads" class="inline-flex font-display text-ft-ink underline decoration-2 underline-offset-4 hover:text-ft-shout">
-                Fake-business archive →
-              </a>
-            </div>
+        {descriptionParagraphs.length > 0 && (
+          <div class="prose mt-8 font-body text-ft-ink max-w-none leading-relaxed">
+            {descriptionParagraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
           </div>
         )}
 
-        {full.description && (
-          <div class="prose mt-8 font-body text-ft-ink max-w-none leading-relaxed">
-            {full.description.map((block) => (
-              block._type === 'block' && (
-                <p>{block.children?.map((c) => c.text).join('')}</p>
-              )
-            ))}
+        <section aria-labelledby="specs-heading" class="mt-8 border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A]">
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-shout">machine spec sheet</p>
+          <h2 id="specs-heading" class="mt-1 font-display text-2xl text-ft-ink">Specs &amp; what’s in the box</h2>
+          <dl class="mt-4 divide-y divide-dashed divide-ft-smudge/60 text-sm">
+            <div class="grid gap-1 py-2.5 sm:grid-cols-[130px_1fr]">
+              <dt class="font-mono text-xs uppercase tracking-[0.14em] text-ft-smudge">material</dt>
+              <dd class="font-body text-ft-ink">{spec.material}</dd>
+            </div>
+            {spec.dimensions && (
+              <div class="grid gap-1 py-2.5 sm:grid-cols-[130px_1fr]">
+                <dt class="font-mono text-xs uppercase tracking-[0.14em] text-ft-smudge">dimensions</dt>
+                <dd class="font-body text-ft-ink">{spec.dimensions.display}</dd>
+              </div>
+            )}
+            <div class="grid gap-1 py-2.5 sm:grid-cols-[130px_1fr]">
+              <dt class="font-mono text-xs uppercase tracking-[0.14em] text-ft-smudge">how it’s made</dt>
+              <dd class="font-body text-ft-ink">{spec.fabrication}</dd>
+            </div>
+            <div class="grid gap-1 py-2.5 sm:grid-cols-[130px_1fr]">
+              <dt class="font-mono text-xs uppercase tracking-[0.14em] text-ft-smudge">in the box</dt>
+              <dd class="font-body text-ft-ink">{spec.inTheBox}</dd>
+            </div>
+            <div class="grid gap-1 py-2.5 sm:grid-cols-[130px_1fr]">
+              <dt class="font-mono text-xs uppercase tracking-[0.14em] text-ft-smudge">turnaround</dt>
+              <dd class="font-body text-ft-ink">{spec.leadTimeNote}</dd>
+            </div>
+            <div class="grid gap-1 py-2.5 sm:grid-cols-[130px_1fr]">
+              <dt class="font-mono text-xs uppercase tracking-[0.14em] text-ft-smudge">good for</dt>
+              <dd class="font-body text-ft-ink">{spec.idealFor.join(' · ')}</dd>
+            </div>
+          </dl>
+        </section>
+
+        {buildLog && (
+          <div class="mt-6 border-2 border-ft-ink bg-ft-splash p-5 shadow-[6px_6px_0_#1A1A1A]">
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-ink/75">m.a.n.o. incident report</p>
+            <p class="mt-2 font-display text-xl leading-snug text-ft-ink">
+              {buildLog.title}
+            </p>
+            <a
+              href={`/notes/${buildLog.slug}`}
+              class="mt-3 inline-flex font-display text-sm text-ft-shout underline decoration-2 underline-offset-4 hover:text-ft-ink"
+            >
+              Read M.A.N.O.’s build log →
+            </a>
           </div>
         )}
       </div>
     </div>
+
+    {spec.faqs.length > 0 && (
+      <section aria-labelledby="product-faq-heading" class="mt-16 border-t-2 border-ft-ink pt-12">
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">plain-english answers</p>
+            <h2 id="product-faq-heading" class="mt-1 font-display text-3xl md:text-4xl">Common questions</h2>
+          </div>
+          <a href="/faq" class="font-mono text-xs uppercase tracking-[0.16em] text-ft-ink underline decoration-ft-splash decoration-2 underline-offset-4 hover:text-ft-shout">
+            all shop FAQs →
+          </a>
+        </div>
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          {spec.faqs.map((item) => (
+            <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
+              <h3 class="font-display text-lg leading-snug text-ft-ink">{item.question}</h3>
+              <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">{item.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
   </article>
 
   {related.length > 0 && (

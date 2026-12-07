@@ -16,6 +16,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import satori from 'satori';
 import sharp from 'sharp';
 import { sanityClient, queries } from '../../lib/sanity';
+import { filterActiveProducts } from '../../lib/catalog';
 import { OG_IMAGE_SIZE, ogCard, productOgText } from '../../lib/ogImage';
 import type { FattamanoProduct } from '../../lib/types';
 
@@ -28,9 +29,10 @@ let fonts: Promise<[Buffer, Buffer]> | undefined;
 
 export const getStaticPaths: GetStaticPaths = async () => {
   // The same list the product pages are built from (src/pages/things/[slug].astro), so every page has its image.
-  const products = await sanityClient
+  const rawProducts = await sanityClient
     .fetch<FattamanoProduct[]>(queries.allFattamanoProducts)
     .catch(() => [] as FattamanoProduct[]);
+  const products = filterActiveProducts(rawProducts);
   return products.map((product) => ({
     params: { slug: product.slug.current },
     props: productOgText(product),

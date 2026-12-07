@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TickerBar from '../components/TickerBar.astro';
+import ManoBot from '../components/ManoBot.astro';
+import { FAQ_SECTIONS, faqs } from '../lib/faq';
+import { breadcrumbSchema, faqPageSchema } from '../lib/seo';
+
+export const prerender = true;
+
+const description =
+  'Plain-English answers about fattamano: how our 3D-printed gifts and stickers are made in New Hampshire, wall mounting, USB drive fit, shipping rates, and returns.';
+
+const jsonLd = [
+  faqPageSchema(faqs),
+  breadcrumbSchema([
+    { name: 'fattamano', path: '/' },
+    { name: 'faq', path: '/faq' },
+  ]),
+];
+---
+<BaseLayout
+  mano="faq"
+  title="FAQ — Shipping, Materials, Mounting & How It’s Made"
+  description={description}
+  jsonLd={jsonLd}
+>
+  <section class="relative border-b-2 border-ft-ink bg-ft-paper">
+    <TickerBar
+      items={[
+        'answers written without corporate fog',
+        'fatto a mano = “made by hand” (by a robot)',
+        '$3 flat U.S. shipping / free at $12',
+        'a real human reads the email inbox',
+      ]}
+    />
+
+    <div class="mx-auto grid max-w-5xl gap-8 px-6 py-14 md:grid-cols-[minmax(0,1fr)_250px] md:items-center md:py-20">
+      <div>
+        <p class="mb-4 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
+          help desk / zero corporate fog
+        </p>
+        <h1 class="font-display text-big md:text-huge">
+          Frequently <span class="text-ft-shout">asked</span> questions
+        </h1>
+        <p class="mt-5 max-w-xl font-body text-lg leading-relaxed text-ft-smudge md:text-xl">
+          Wait, is it actually handmade? Will the dog fall off the wall? What fits in the cloud? Short answers below.
+        </p>
+      </div>
+
+      <figure class="self-start border-2 border-ft-ink bg-white p-4 text-center shadow-[7px_7px_0_#1A1A1A] rotate-1 motion-reduce:rotate-0">
+        <div class="border-2 border-ft-ink bg-ft-paper py-2">
+          <ManoBot mood="espresso" class="mx-auto h-36 w-36" />
+        </div>
+        <figcaption class="mt-3 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ft-smudge">
+          Signor M.A.N.O. · compliance &amp; specs
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl space-y-14 px-6 py-14 md:py-20">
+    {FAQ_SECTIONS.map((group) => {
+      const entries = faqs.filter((item) => item.section === group.id);
+      return (
+        <div id={group.id}>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-shout">{group.eyebrow}</p>
+          <h2 class="mt-2 font-display text-3xl leading-tight md:text-4xl">{group.title}</h2>
+          <div class="mt-6 grid gap-5">
+            {entries.map((entry) => (
+              <article
+                id={entry.id}
+                class="border-2 border-ft-ink bg-white p-6 shadow-[6px_6px_0_#1A1A1A]"
+              >
+                <h3 class="font-display text-xl leading-snug text-ft-ink md:text-2xl">
+                  {entry.question}
+                </h3>
+                <p class="mt-3 font-body text-base leading-relaxed text-ft-smudge md:text-lg">
+                  {entry.answer}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+
+    <div class="border-2 border-ft-ink bg-ft-splash p-6 shadow-[6px_6px_0_#1A1A1A] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-ink/75">still curious?</p>
+        <p class="mt-1 font-display text-2xl text-ft-ink">Read M.A.N.O.’s Build Log or email a real human.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="/notes"
+          class="inline-flex items-center justify-center border-2 border-ft-ink bg-white px-5 py-2.5 font-display text-sm text-ft-ink shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-paper hover:text-ft-shout"
+        >
+          read build log →
+        </a>
+        <a
+          href="mailto:hello@fattamano.com"
+          class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-5 py-2.5 font-display text-sm text-ft-paper shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-ink"
+        >
+          hello@fattamano.com →
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

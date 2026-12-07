@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ManoBot from '../../components/ManoBot.astro';
 import { getNoteBySlug, notes } from '../../lib/notes';
 import { articleSchema, breadcrumbSchema } from '../../lib/seo';
 
@@ -21,10 +22,12 @@ const jsonLd = [
     description: note.description,
     path,
     datePublished: note.date,
+    tags: note.tags,
+    aboutPath: note.productSlug ? `/things/${note.productSlug}` : undefined,
   }),
   breadcrumbSchema([
     { name: 'fattamano', path: '/' },
-    { name: 'notes', path: '/notes' },
+    { name: 'build log', path: '/notes' },
     { name: note.title, path },
   ]),
 ];
@@ -34,14 +37,21 @@ const jsonLd = [
     <nav aria-label="Breadcrumb" class="mb-8 font-mono text-xs tracking-wide text-ft-smudge">
       <a href="/" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">~</a>
       <span aria-hidden="true"> / </span>
-      <a href="/notes" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">notes</a>
+      <a href="/notes" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">build log</a>
       <span aria-hidden="true"> / </span>
       <span class="text-ft-ink" aria-current="page">{note.slug}</span>
     </nav>
 
     <header class="border-2 border-ft-ink bg-white p-6 shadow-[8px_8px_0_#1A1A1A] md:p-8">
-      <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">{note.eyebrow}</p>
-      <h1 class="mt-5 font-display text-big leading-tight md:text-huge">{note.title}</h1>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">
+          {note.eyebrow} &middot; {note.readTime}
+        </p>
+        <span class="border border-ft-ink bg-ft-splash px-2 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-[0.12em] text-ft-ink">
+          {note.manoStatus}
+        </span>
+      </div>
+      <h1 class="mt-4 font-display text-3xl leading-[1.12] md:text-5xl">{note.title}</h1>
       <p class="mt-5 font-body text-xl leading-relaxed text-ft-smudge">{note.description}</p>
       <div class="mt-5 flex flex-wrap gap-2">
         {note.tags.map((tag) => (
@@ -50,16 +60,47 @@ const jsonLd = [
       </div>
     </header>
 
-    <div class="prose mt-12 max-w-none font-body text-lg leading-relaxed text-ft-ink prose-p:my-5 prose-a:text-ft-shout prose-a:underline prose-a:decoration-2 prose-a:underline-offset-4">
-      {note.body.map((paragraph) => <p>{paragraph}</p>)}
+    {note.quickSpecs && note.quickSpecs.length > 0 && (
+      <aside aria-label="Quick build summary" class="mt-8 grid gap-4 border-2 border-ft-ink bg-ft-paper p-5 shadow-[6px_6px_0_#1A1A1A] sm:grid-cols-[110px_1fr] sm:items-center">
+        <div class="mx-auto border-2 border-ft-ink bg-white p-2">
+          <ManoBot mood={note.mood} class="h-24 w-24" />
+        </div>
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">m.a.n.o. bench summary / tl;dr</p>
+          <dl class="mt-3 space-y-2 text-sm">
+            {note.quickSpecs.map((row) => (
+              <div class="grid gap-1 sm:grid-cols-[130px_1fr]">
+                <dt class="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ft-smudge">{row.label}</dt>
+                <dd class="font-body text-ft-ink">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </aside>
+    )}
+
+    <div class="mt-12 space-y-10">
+      {note.sections.map((section) => (
+        <section>
+          <h2 class="font-display text-3xl leading-tight text-ft-ink">{section.heading}</h2>
+          <div class="mt-4 space-y-5 font-body text-lg leading-relaxed text-ft-ink">
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+      ))}
     </div>
 
     {note.cta && (
       <div class="mt-12 border-2 border-ft-ink bg-ft-splash p-6 shadow-[6px_6px_0_#1A1A1A]">
-        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">next suspicious action</p>
-        <a href={note.cta.href} class="mt-4 inline-flex border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-ft-paper shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-ink">
-          {note.cta.label} →
-        </a>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-ink/75">see the finished object</p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a href={note.cta.href} class="inline-flex border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-ft-paper shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-ink">
+            {note.cta.label} →
+          </a>
+          <a href="/notes" class="inline-flex border-2 border-ft-ink bg-white px-5 py-3 font-display text-ft-ink shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-paper hover:text-ft-shout">
+            more build logs
+          </a>
+        </div>
       </div>
     )}
   </article>

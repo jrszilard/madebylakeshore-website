@@ -55,11 +55,11 @@ export const remarks = {
     'All stickers. No assembly required, unless you count choosing a laptop.',
     'We have reduced the catalog to two dimensions. Already a more manageable enterprise.',
   ] },
-  archive: { mood: 'lost', lines: [
-    'The companies do not exist. Their websites took a very real Thursday.',
-    'Real Fake Ads. I checked the spelling twice and the business licenses not at all.',
-    'You may visit headquarters. There is no building, but the links work.',
-    'The sticker is real. The company is not. Accounting has asked me to say this slowly.',
+  faq: { mood: 'espresso', lines: [
+    'Yes, it is 3D printed. No, I do not have hands. Next question.',
+    'The FAQ desk. He asked me to keep the answers short so he would actually read them.',
+    'If your question is “why does a dog’s butt hold my coat,” talk to the founder.',
+    'Shipping is $3, or free at $12. The brass inserts are real. My resentment is also real.',
   ] },
   gallery: { mood: 'proud', lines: [
     'Another angle. I assure you the idea looks like this from every side.',
@@ -74,24 +74,24 @@ export const remarks = {
     'Human-in-the-loop. The loop has requested a second opinion.',
   ] },
   notes: { mood: 'espresso', lines: [
-    'Field notes. Like meeting minutes, except people open these voluntarily.',
-    'The catalog is what happened. The notes are our attempt at an explanation.',
-    'An archive of decisions. Not, you understand, an endorsement of them.',
+    'My incident reports. Eight golden retrievers died so the ninth could hold your jacket.',
+    'The catalog is what shipped. This page is what he put me through first.',
+    'He calls it R&D. I call it twelve hours of squishy TPU at two in the morning.',
   ] },
   reading: { mood: 'espresso', lines: [
-    'Take your time. I typeset this during a very long espresso.',
-    'The human calls it a field note. I filed my copy under supporting evidence.',
-    'A little context. The object will still be peculiar afterward.',
+    'Take your time. I wrote this between failed cleats and an espresso.',
+    'Notice how I proposed a normal brass peg in paragraph one. Notice how nobody listened.',
+    'One human with a prompt, one bot with calipers and no union.',
   ] },
   readEnd: { mood: 'proud', lines: [
     'You read to the end. I shall tell the typesetter. It is me. Grazie.',
-    'End of the note. You are now as qualified to explain this shop as its proprietor.',
-    'That concludes the written explanation. A convincing explanation is still in draft.',
+    'End of the build log. You now know more about the wall cleat than most contractors.',
+    'That concludes the workshop file. The actual object is waiting in the catalog.',
   ] },
   footer: { mood: 'lost', lines: [
-    'The directory. All those companies and still no human resources.',
-    'Piano terra. The shops upstairs are fictional too.',
-    'Bottom of the page. I asked for a staff entrance; he put in more links.',
+    'The workshop directory. Links to the catalog, the build logs, and still no HR desk.',
+    'Piano terra. Everything down here actually ships from New Hampshire.',
+    'Bottom of the page. I asked for a staff break room; he put in an FAQ link.',
   ] },
   idle: { mood: 'espresso', lines: [
     'A pause. Finally, a prompt I can execute to perfection.',
@@ -129,7 +129,6 @@ export function filterCue(filter: string | undefined): ManoCue | undefined {
     case 'all': return 'all';
     case 'physical': return 'objects';
     case 'sticker': return 'stickers';
-    case 'real-fake-ads': return 'archive';
   }
 }
 

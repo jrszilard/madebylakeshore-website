@@ -1,3 +1,32 @@
 # Product preview images were drawn on request at /api/og?title=...&subtitle=... until the move to Cloudflare
 # (2026-11). They're now built files at /og/<slug>.png; an old address gets the default image.
 /api/og /og-default.png 302
+
+# Retired Real Fake Ads archive, fictional company routes, and Real Fake Ads-only stickers/notes.
+# Preserves any old external links or printed QR scans cleanly without 404 crawl noise.
+/things/real-fake-ads /things 301
+/things/real-fake-ads/ /things 301
+/things/dead-people-wanted-sticker /things 301
+/things/dead-people-wanted-sticker/ /things 301
+/things/samedeck-partners-sticker /things 301
+/things/samedeck-partners-sticker/ /things 301
+/localcopydepartment /things/the-cloud-locally-hosted 301
+/localcopydepartment/ /things/the-cloud-locally-hosted 301
+/wewantdeadpeople /things 301
+/wewantdeadpeople/ /things 301
+/samedeckpartners /things 301
+/samedeckpartners/ /things 301
+/oopsallcompliance /things 301
+/oopsallcompliance/ /things 301
+/burialcoin /things 301
+/burialcoin/ /things 301
+/modelcitizenai /things 301
+/modelcitizenai/ /things 301
+/sightunseenaerials /things 301
+/sightunseenaerials/ /things 301
+/alwayswatch /things 301
+/alwayswatch/ /things 301
+/notes/real-fake-ads-real-stickers-for-fake-companies /notes 301
+/notes/real-fake-ads-real-stickers-for-fake-companies/ /notes 301
+/notes/why-buy-a-sticker-for-a-company-that-does-not-exist /notes 301
+/notes/why-buy-a-sticker-for-a-company-that-does-not-exist/ /notes 301

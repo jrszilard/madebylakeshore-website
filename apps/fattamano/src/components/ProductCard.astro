@@ -1,7 +1,6 @@
 ---
 import { urlFor } from '../lib/sanity';
 import { formatCategory, formatPrice } from '../lib/format';
-import { getCampaignByProductSlug } from '../lib/campaigns';
 import type { FattamanoProduct } from '../lib/types';
 
 interface Props {
@@ -23,7 +22,6 @@ const thumbUrl = thumb
   : null;
 const priceLabel = formatPrice(product.priceCents, product.priceDisplayOverride);
 const objectNumber = String(catalogNumber).padStart(3, '0');
-const campaign = getCampaignByProductSlug(product.slug.current);
 
 const rotateClass =
   rotate === 'left' ? '-rotate-1' : rotate === 'right' ? 'rotate-1' : '';
@@ -69,7 +67,6 @@ const freeShippingLabel =
   href={`/things/${product.slug.current}`}
   data-product-card
   data-category={product.category || 'other'}
-  data-campaign={campaign ? 'real-fake-ads' : ''}
   class={`group block h-full ${rotateClass} transition-transform hover:rotate-0 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout focus-visible:outline-offset-4 motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:translate-y-0`}
 >
   <article class="flex h-full flex-col border-2 border-ft-ink bg-white shadow-[6px_6px_0_#1A1A1A] transition-shadow group-hover:shadow-[3px_3px_0_#1A1A1A]">
@@ -85,7 +82,7 @@ const freeShippingLabel =
       {thumbUrl ? (
         <img
           src={thumbUrl}
-          alt={product.title}
+          alt={thumb?.alt || product.title}
           class:list={[
             'transition duration-300 motion-reduce:transition-none',
             isSticker
@@ -105,23 +102,10 @@ const freeShippingLabel =
       <span class={`absolute right-3 top-3 border-2 border-ft-ink px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.14em] shadow-[2px_2px_0_#1A1A1A] ${statusClasses}`}>
         {statusOverlay}
       </span>
-      {campaign && (
-        <span class="absolute bottom-3 left-3 border-2 border-ft-ink bg-ft-ink px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ft-splash">
-          Real Fake Ad
-        </span>
-      )}
     </div>
 
     <div class="flex flex-1 flex-col border-t-2 border-ft-ink p-4">
-      {campaign && (
-        <p class="font-mono text-[0.64rem] uppercase tracking-[0.15em] text-ft-smudge">
-          evidence for: {campaign.name}
-        </p>
-      )}
-      <h3 class:list={[
-        'font-display text-2xl leading-tight text-ft-ink group-hover:text-ft-shout',
-        campaign ? 'mt-1.5' : 'mt-0.5',
-      ]}>
+      <h3 class="mt-0.5 font-display text-2xl leading-tight text-ft-ink group-hover:text-ft-shout">
         {product.title}
       </h3>
       {product.tagline && (

@@ -1,13 +1,13 @@
 {
   "settings": {
     "heroHeadline": "Questionable human taste, faithfully executed by an AI stuck in the loop.",
-    "heroSubcopy": "A luxury boutique for bad ideas, 3D-printed nonsense, and fake companies — proving human-in-the-loop is not always a safety feature.",
+    "heroSubcopy": "Funny 3D-printed gifts, desk organizers, and satirical vinyl stickers — pitched by one human and built by machines in New Hampshire.",
     "contactEmail": "hello@fattamano.com",
     "footerCopy": "human taste, machine-made (sometimes well)",
     "aboutBody": [
-      "fattamano is a small-batch satirical boutique built on one simple division of labor: human taste, machine execution.",
-      "People say \"human-in-the-loop\" like it guarantees adult supervision. Here, it means a human has a stupid idea — a golden retriever whose tail holds your coat, a locally hosted USB cloud, a funeral home with an aggressive slogan — and forces an AI and a 3D printer to build, code, and catalog it with complete luxury-gallery dignity.",
-      "We call it fatto a mano (\"made by hand\") mostly for the irony, though a real human in New Hampshire still inspects, finishes, and packs every order. The bot was not trusted with the tape gun."
+      "fattamano is a small-batch satirical workshop in New Hampshire built on one simple division of labor: human taste, machine execution.",
+      "We are not pretending to be traditional artisans hand-carving walnut by candlelight. Here, one human pitches a strange, useful idea — a golden retriever whose tail holds your coat on a hidden wall cleat, a flexible 3D-printed USB cloud, a dry vinyl sticker — and puts an AI and a 3D printer to work modeling, prototyping, and printing it.",
+      "We call it fatto a mano (\"made by hand\") mostly for the irony, though a real human in New Hampshire still sets the brass hardware, checks tolerances, inspects every object, and packs every order. The bot was not trusted with the tape gun."
     ],
     "notFoundCopy": [
       "This page does not exist in the catalog.",

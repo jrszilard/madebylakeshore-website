@@ -1,6 +1,7 @@
 ---
 import ProductCard from './ProductCard.astro';
 import { sanityClient, queries } from '../lib/sanity';
+import { filterActiveProducts } from '../lib/catalog';
 import type { FattamanoProduct, FattamanoSettings } from '../lib/types';
 
 interface Props {
@@ -19,9 +20,10 @@ const freeShippingThresholdCents = usZone?.freeShippingThresholdCents ?? null;
 // oldest object is always No. 001 and new arrivals get new high numbers. Numbers
 // are stable across the homepage/featured/related grids (they rank against the
 // full catalog, not the subset being rendered). Fallback: position in this grid.
-const allProducts = await sanityClient
+const rawProducts = await sanityClient
   .fetch<FattamanoProduct[]>(queries.allFattamanoProducts)
   .catch(() => [] as FattamanoProduct[]);
+const allProducts = filterActiveProducts(rawProducts);
 const catalogNumbers = new Map(allProducts.map((p, i) => [p._id, allProducts.length - i]));
 
 function rotateFor(i: number): 'none' | 'left' | 'right' {

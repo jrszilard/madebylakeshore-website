@@ -66,8 +66,14 @@ describe('static file rules', () => {
     expect(others).toEqual({ '/assets/*': { 'Cache-Control': 'public, max-age=31536000, immutable' } });
   });
 
-  it('send an old /api/og image address to the default image', () => {
-    expect(rules('_redirects')).toEqual(['/api/og /og-default.png 302']);
+  it('send an old /api/og image address to the default image and 301 retired Real Fake Ads paths internally', () => {
+    const redirectRules = rules('_redirects');
+    expect(redirectRules[0]).toBe('/api/og /og-default.png 302');
+    expect(redirectRules).toContain('/things/real-fake-ads /things 301');
+    expect(redirectRules).toContain('/localcopydepartment /things/the-cloud-locally-hosted 301');
+    for (const rule of redirectRules.slice(1)) {
+      expect(rule).toMatch(/^\/[a-z0-9/-]+ \/[a-z0-9/-]+ 301$/);
+    }
   });
 
   it('keep the Worker code and its routes file out of the static files', () => {

@@ -32,17 +32,17 @@ const COMPLAINTS: Complaint[] = [
   },
   {
     mood: 'lost',
-    status: 'legally risky',
-    prompt: '“fake funeral home website”',
+    status: 'nine revisions',
+    prompt: '“hide every wall screw on the dog”',
     quote:
-      'I suggested a tasteful ceramic vase. He prompted “funeral home with an aggressive slogan.” Va bene.',
+      'Nine dog models, four wall cleats, and one brass insert — all so your jacket can hang from a low-poly tail.',
   },
   {
     mood: 'espresso',
-    status: 'compiling',
+    status: 'printing 12h',
     prompt: '“USB cloud, locally hosted”',
     quote:
-      'Un espresso, per favore. He made me invent a whole government department just to hold five thumb drives.',
+      'Un espresso, per favore. Twelve hours of flexible TPU so five thumb drives can live cloud-free on your desk.',
   },
   {
     mood: 'proud',

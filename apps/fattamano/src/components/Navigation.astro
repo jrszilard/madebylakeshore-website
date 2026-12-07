@@ -4,8 +4,8 @@ import CartButton from './cart/CartButton.tsx';
 const navItems = [
   { href: '/', label: 'home' },
   { href: '/things', label: 'things' },
-  { href: '/things/real-fake-ads', label: 'real fake ads' },
-  { href: '/notes', label: 'notes' },
+  { href: '/notes', label: 'build log' },
+  { href: '/faq', label: 'faq' },
   { href: '/about', label: 'about' },
 ];
 
@@ -13,12 +13,6 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 function isActive(href: string) {
   if (href === '/') return currentPath === '/';
-  if (href === '/things') {
-    return (
-      currentPath === '/things' ||
-      (currentPath.startsWith('/things/') && !currentPath.startsWith('/things/real-fake-ads'))
-    );
-  }
   return currentPath === href || currentPath.startsWith(`${href}/`);
 }
 ---

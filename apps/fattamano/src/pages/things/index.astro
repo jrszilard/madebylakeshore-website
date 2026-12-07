@@ -3,16 +3,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import TickerBar from '../../components/TickerBar.astro';
 import { sanityClient, queries } from '../../lib/sanity';
+import { filterActiveProducts } from '../../lib/catalog';
 import type { FattamanoProduct, FattamanoSettings } from '../../lib/types';
-import { breadcrumbSchema, collectionPageSchema } from '../../lib/seo';
-import { fakeBusinesses, formatBusinessNumber, getCampaignByProductSlug } from '../../lib/campaigns';
+import { breadcrumbSchema, collectionPageSchema, productImageUrl } from '../../lib/seo';
 
 export const prerender = true;
 
-const [products, settings] = await Promise.all([
+const [rawProducts, settings] = await Promise.all([
   sanityClient.fetch<FattamanoProduct[]>(queries.allFattamanoProducts).catch(() => [] as FattamanoProduct[]),
   sanityClient.fetch<FattamanoSettings | null>(queries.fattamanoSettings).catch(() => null),
 ]);
+
+const products = filterActiveProducts(rawProducts);
 
 const usZone = settings?.shippingZones?.find((zone) =>
   zone.countryCodes?.some((code) => code.trim().toUpperCase() === 'US'),
@@ -25,12 +27,21 @@ const freeShippingDollars =
 const availableCount = products.filter((p) => p.status === 'available').length;
 const stickerCount = products.filter((p) => p.category === 'sticker').length;
 const objectCount = products.filter((p) => p.category !== 'sticker').length;
-const realFakeAdCount = products.filter((p) => Boolean(getCampaignByProductSlug(p.slug.current))).length;
 
 const description =
-  'The unoptimized catalog of fattamano objects: handmade stickers, 3D-printed objects, and Real Fake Ads artifacts.';
+  'Shop small-batch 3D-printed gifts, wall hooks, USB desk organizers, and satirical vinyl stickers made in New Hampshire with Signor M.A.N.O. Free U.S. shipping at $12.';
+
 const jsonLd = [
-  collectionPageSchema({ name: 'fattamano things', description, path: '/things' }),
+  collectionPageSchema({
+    name: 'fattamano catalog — 3D-printed objects & satirical stickers',
+    description,
+    path: '/things',
+    items: products.map((p) => ({
+      name: p.title,
+      path: `/things/${p.slug.current}`,
+      image: productImageUrl(p.images?.[0]),
+    })),
+  }),
   breadcrumbSchema([
     { name: 'fattamano', path: '/' },
     { name: 'things', path: '/things' },
@@ -39,15 +50,15 @@ const jsonLd = [
 ---
 <BaseLayout
   mano="catalog"
-  title="things"
+  title="Shop 3D-Printed Gifts, Desk Objects & Stickers"
   description={description}
   jsonLd={jsonLd}
 >
   <section class="things-page relative border-b-2 border-ft-ink bg-ft-paper">
     <TickerBar
       items={[
-        'human taste / machine-made',
-        'the bot tried to talk him out of at least three of these',
+        'human taste / machine-made in new hampshire',
+        'the bot tried to talk him out of most of these',
         'human-in-the-loop (no appeals process)',
         `free U.S. shipping at ${freeShippingDollars}`,
       ]}
@@ -56,13 +67,13 @@ const jsonLd = [
     <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1fr_340px] md:items-center md:py-16">
       <header>
         <p class="mb-4 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
-          inventory / human-in-the-loop
+          inventory / 3D-printed objects &amp; vinyl stickers
         </p>
         <h1 class="font-display text-big md:text-huge">
           The <span class="text-ft-shout">collection</span>
         </h1>
-        <p class="mt-4 max-w-2xl font-body text-lg leading-relaxed text-ft-smudge md:text-xl">
-          Human taste, machine-made. Every object here started as a questionable idea that an AI and a 3D printer were politely unable to refuse.
+        <p class="mt-4 max-w-xl font-body text-lg leading-relaxed text-ft-smudge md:text-xl">
+          Every item here started as a joke the human refused to drop. Now they’re real 3D-printed objects and vinyl stickers shipping from New Hampshire.
         </p>
       </header>
 
@@ -110,7 +121,7 @@ const jsonLd = [
               aria-pressed="false"
               class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-paper px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-ink transition-colors hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
             >
-              physical objects ({objectCount})
+              3D-printed objects ({objectCount})
             </button>
           )}
           {stickerCount > 0 && (
@@ -121,16 +132,6 @@ const jsonLd = [
               class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-paper px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-ink transition-colors hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
             >
               stickers ({stickerCount})
-            </button>
-          )}
-          {realFakeAdCount > 0 && (
-            <button
-              type="button"
-              data-filter="real-fake-ads"
-              aria-pressed="false"
-              class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-paper px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-ink transition-colors hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
-            >
-              real fake ads ({realFakeAdCount})
             </button>
           )}
         </div>
@@ -161,36 +162,42 @@ const jsonLd = [
       </div>
     )}
 
-    <article class="real-fake-callout mt-20 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] lg:grid-cols-[0.95fr_1.05fr]">
+    <article class="mt-20 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] lg:grid-cols-[1.05fr_0.95fr]">
       <div class="min-w-0 border-b-2 border-ft-ink bg-ft-ink p-6 text-ft-paper lg:border-b-0 lg:border-r-2 lg:p-8">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">signature collection / real fake ads</p>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">m.a.n.o. build log</p>
         <h2 class="mt-4 break-words font-display text-3xl leading-tight md:text-4xl">
-          Real ads &amp; artifacts for fake companies with real websites.
+          How many prototypes died to make a dog’s butt hold a jacket?
         </h2>
-        <p class="mt-4 font-body text-base leading-relaxed text-ft-paper/80">
-          {fakeBusinesses.length} fictional businesses currently trading — from a blunt funeral home to an anti-cloud physical media office. Scan a sticker, visit the fake company, then explain yourself to your coworkers.
+        <p class="mt-3 font-body text-base leading-relaxed text-ft-paper/80">
+          Nine dogs, four wall cleats, and twelve hours of squishy TPU. Read Signor M.A.N.O.’s incident reports.
         </p>
         <div class="mt-6 flex flex-wrap gap-3">
-          <a href="/things/real-fake-ads" class="inline-flex items-center justify-center border-2 border-ft-paper bg-ft-shout px-5 py-2.5 font-display text-sm text-ft-paper shadow-[4px_4px_0_#FFD93D] hover:bg-ft-splash hover:text-ft-ink">
-            open the fake-business archive →
+          <a href="/notes" class="inline-flex items-center justify-center border-2 border-ft-paper bg-ft-shout px-5 py-2.5 font-display text-sm text-ft-paper shadow-[4px_4px_0_#FFD93D] hover:bg-ft-splash hover:text-ft-ink">
+            read M.A.N.O.’s build log →
+          </a>
+          <a href="/faq" class="inline-flex items-center justify-center border-2 border-ft-paper bg-ft-ink px-5 py-2.5 font-display text-sm text-ft-paper hover:bg-white hover:text-ft-ink">
+            shipping &amp; specs FAQ
           </a>
         </div>
       </div>
-      <div class="bg-ft-splash p-6 lg:p-8">
-        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-ink/75">active fictional corporations ({fakeBusinesses.length})</p>
-        <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
-          {fakeBusinesses.map((b) => (
-            <li>
-              <a
-                href={b.route}
-                class="flex items-baseline justify-between gap-2 border-2 border-ft-ink bg-white px-3 py-2 font-body text-sm text-ft-ink shadow-[3px_3px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:text-ft-shout"
-              >
-                <span class="truncate font-display text-base">{b.name}</span>
-                <span class="shrink-0 font-mono text-[0.64rem] text-ft-smudge">{formatBusinessNumber(b.number)}</span>
-              </a>
+      <div class="bg-ft-splash p-6 lg:p-8 flex flex-col justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-ink/75">in the box</p>
+          <ul class="mt-4 space-y-3 font-body text-sm leading-relaxed text-ft-ink">
+            <li class="border-2 border-ft-ink bg-white px-4 py-2.5 shadow-[3px_3px_0_#1A1A1A]">
+              <strong class="font-display text-base block">Real hardware included</strong>
+              Screws, anchors, brass inserts, hex keys, and zip ties in the bag.
             </li>
-          ))}
-        </ul>
+            <li class="border-2 border-ft-ink bg-white px-4 py-2.5 shadow-[3px_3px_0_#1A1A1A]">
+              <strong class="font-display text-base block">Not drop-shipped</strong>
+              Printed on our own bench in New Hampshire and packed by hand.
+            </li>
+            <li class="border-2 border-ft-ink bg-white px-4 py-2.5 shadow-[3px_3px_0_#1A1A1A]">
+              <strong class="font-display text-base block">$3 U.S. shipping (free at {freeShippingDollars})</strong>
+              Both $20 objects ship free automatically; any 3 stickers do too.
+            </li>
+          </ul>
+        </div>
       </div>
     </article>
   </section>
@@ -203,7 +210,7 @@ const jsonLd = [
       </div>
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">machine note</p>
-        <p class="mt-2 font-display text-2xl">400 billion parameters, employed by a sticker shop.</p>
+        <p class="mt-2 font-display text-2xl">Proudly machine-made — no fake artisan backstory.</p>
       </div>
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">shipping note</p>
@@ -212,7 +219,7 @@ const jsonLd = [
     </div>
   </section>
 
-  <script is:inline define:vars={{ totalCount: products.length, objectCount, stickerCount, realFakeAdCount, freeShippingDollars }}>
+  <script is:inline define:vars={{ totalCount: products.length, objectCount, stickerCount, freeShippingDollars }}>
     (function () {
       var buttons = Array.prototype.slice.call(document.querySelectorAll('.ft-filter-btn'));
       var cards = Array.prototype.slice.call(document.querySelectorAll('#ft-catalog-grid [data-product-card]'));
@@ -221,20 +228,17 @@ const jsonLd = [
 
       var messages = {
         all: 'Showing all ' + totalCount + ' objects. The bot objected to most of them.',
-        physical: 'Showing ' + objectCount + ' physical objects. AI-modeled, 3D-printed in NH, questionable priorities.',
+        physical: 'Showing ' + objectCount + ' 3D-printed objects. AI-modeled, printed in NH, ships free in the U.S.',
         sticker: 'Showing ' + stickerCount + ' stickers. $4 each; three unlock free U.S. shipping (' + freeShippingDollars + '+).',
-        'real-fake-ads': 'Showing ' + realFakeAdCount + ' artifacts from fictional corporations. He made me build their sites too.',
       };
 
       function applyFilter(filter) {
         cards.forEach(function (card) {
           var cat = card.getAttribute('data-category') || '';
-          var camp = card.getAttribute('data-campaign') || '';
           var show =
             filter === 'all' ||
             (filter === 'sticker' && cat === 'sticker') ||
-            (filter === 'physical' && cat !== 'sticker') ||
-            (filter === 'real-fake-ads' && camp === 'real-fake-ads');
+            (filter === 'physical' && cat !== 'sticker');
           card.style.display = show ? '' : 'none';
         });
 

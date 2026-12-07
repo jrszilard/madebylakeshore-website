@@ -4,74 +4,72 @@ import ProductGrid from '../components/ProductGrid.astro';
 import TickerBar from '../components/TickerBar.astro';
 import ManoHeroCard from '../components/ManoHeroCard.tsx';
 import { sanityClient, queries } from '../lib/sanity';
+import { filterActiveProducts } from '../lib/catalog';
+import { notes } from '../lib/notes';
 import type { FattamanoProduct } from '../lib/types';
 import { organizationSchema, websiteSchema } from '../lib/seo';
-import { fakeBusinesses, formatBusinessNumber } from '../lib/campaigns';
 
 // The homepage is statically prerendered for speed. The "Totally Not Digital ID
 // Tracking" counter hydrates client-side from /api/visitor-stats (with a
 // <noscript> beacon so JS-free visits still count); until then the card shows
 // the em-dash fallback.
 
-const allProducts = await sanityClient
+const rawProducts = await sanityClient
   .fetch<FattamanoProduct[]>(queries.allFattamanoProducts)
   .catch(() => [] as FattamanoProduct[]);
 
-// Keep the grid balanced (up to 6 objects, newest first — includes physical objects + stickers).
+const allProducts = filterActiveProducts(rawProducts);
+
+// Keep the grid balanced (newest first — physical objects + stickers).
 const showcaseProducts = allProducts.slice(0, 6);
 
-// Pick 3 signature fake businesses for the exhibition preview (including Local Copy Dept).
-const featuredBusinesses = [
-  fakeBusinesses[0],
-  fakeBusinesses[1],
-  fakeBusinesses[6] ?? fakeBusinesses[2],
-].filter(Boolean);
+// Feature the three M.A.N.O. Build Log stories on the homepage.
+const featuredLogs = notes.slice(0, 3);
 
 const humansDisplay = '——————';
 const repeatDisplay = '——';
 const botsDisplay = '——';
 
 const description =
-  'Human taste, machine-made. A satirical boutique where one human pitches questionable ideas and an AI stuck in the loop has to build, print, and catalog them.';
+  'Human taste, machine-made. A New Hampshire small-batch workshop selling funny 3D-printed gifts, desk organizers, and satirical stickers designed with Signor M.A.N.O.';
 const jsonLd = [organizationSchema(), websiteSchema()];
 ---
 <BaseLayout mano="welcome" title="Home" description={description} jsonLd={jsonLd}>
   <section class="relative border-b-2 border-ft-ink bg-ft-paper">
     <TickerBar
       items={[
-        'human-in-the-loop (unfortunately for the loop)',
-        'human taste / machine-executed',
-        'the AI cannot legally decline a stupid prompt',
-        '3 stickers unlock free U.S. shipping',
-        '8 fictional companies currently trading',
+        'fatto a mano = “made by hand” (our chef is a robot)',
+        'one human with bad ideas / one AI with no union',
+        '3D-printed objects ship free in the U.S.',
+        'not carved in Tuscany — printed in New Hampshire',
       ]}
     />
 
     <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[minmax(0,1fr)_330px] md:items-center md:py-20">
       <div>
         <p class="mb-5 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
-          human taste / machine-made
+          fatto a mano — italian for “made by hand” (it isn’t)
         </p>
         <h1 class="font-display text-big md:text-huge">
-          Questionable human taste,
-          <span class="block text-ft-shout">faithfully executed</span>
-          by an AI stuck in the loop.
+          Bad human ideas.
+          <span class="block text-ft-shout">Over-engineered</span>
+          by a captive AI.
         </h1>
-        <p class="mt-6 max-w-2xl font-body text-xl leading-relaxed text-ft-smudge">
-          A luxury boutique for bad ideas, 3D-printed nonsense, and fake companies — proving “human-in-the-loop” is not always a safety feature.
+        <p class="mt-5 max-w-xl font-body text-xl leading-relaxed text-ft-smudge">
+          One guy in New Hampshire pitches questionable gifts and stickers. Signor M.A.N.O. does the CAD and 3D printing because he has no union.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a
             href="/things"
             class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-6 py-3 font-display text-base text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
           >
-            enter the catalog →
+            shop the catalog →
           </a>
           <a
-            href="/things/real-fake-ads"
+            href="/notes"
             class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-splash px-6 py-3 font-display text-base text-ft-ink shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
           >
-            explore Real Fake Ads
+            read M.A.N.O.’s build log
           </a>
         </div>
         <p class="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-ft-smudge">
@@ -86,14 +84,14 @@ const jsonLd = [organizationSchema(), websiteSchema()];
   <section class="border-b-2 border-ft-ink bg-ft-ink text-ft-paper">
     <div class="mx-auto grid max-w-6xl gap-6 px-6 py-10 md:grid-cols-3">
       <div class="border border-ft-smudge/70 p-5">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">workflow</p>
-        <p class="mt-2 font-display text-2xl">human-in-the-loop</p>
-        <p class="mt-1.5 text-sm text-ft-paper/70">He pitches a stupid idea. The AI models, codes, and catalogs it without an HR department to call.</p>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">the name</p>
+        <p class="mt-2 font-display text-2xl">fatto a mano</p>
+        <p class="mt-1.5 text-sm text-ft-paper/70">Italian for “made by hand.” Bold claim for a 3D printer taking orders from a chatbot.</p>
       </div>
       <div class="border border-ft-smudge/70 p-5">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">brand irony</p>
-        <p class="mt-2 font-display text-2xl">fatto a mano</p>
-        <p class="mt-1.5 text-sm text-ft-paper/70">Italian for “made by hand,” which is bold for a 3D printer taking orders from a chatbot.</p>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">the workflow</p>
+        <p class="mt-2 font-display text-2xl">human-in-the-loop</p>
+        <p class="mt-1.5 text-sm text-ft-paper/70">He types “make the dog’s butt hold my jacket.” M.A.N.O. does the math. Nobody has HR’s number.</p>
       </div>
       <div class="border border-ft-smudge/70 p-5">
         <p class="font-mono text-xs tracking-[0.12em] text-ft-splash">Totally Not Digital ID Tracking</p>
@@ -114,8 +112,8 @@ const jsonLd = [organizationSchema(), websiteSchema()];
         <h2 class="mt-2 font-display text-4xl md:text-5xl">
           recent <span class="text-ft-shout">acquisitions</span>
         </h2>
-        <p class="mt-2 max-w-xl font-body text-ft-smudge">
-          Stupid ideas turned into real physical objects, catalogued by a machine forced to take them seriously.
+        <p class="mt-2 max-w-lg font-body text-ft-smudge">
+          3D-printed objects and $4 vinyl stickers that started as jokes and went way too far.
         </p>
       </div>
       <a href="/things" class="inline-flex items-center font-display text-sm underline decoration-ft-splash decoration-4 underline-offset-4 hover:text-ft-shout">
@@ -139,53 +137,47 @@ const jsonLd = [organizationSchema(), websiteSchema()];
   <section class="border-y-2 border-ft-ink bg-ft-splash">
     <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[0.95fr_1.05fr] md:items-center md:py-20">
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-ink/75">permanent exhibition / real fake ads</p>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-ink/75">m.a.n.o.’s build log</p>
         <h2 class="mt-3 font-display text-4xl leading-tight md:text-5xl">
-          Real ads for <span class="text-ft-shout">fake companies</span> with actual websites.
+          Zero Tuscan woodcarvers. <span class="text-ft-shout">One exhausted bot.</span>
         </h2>
-        <p class="mt-4 max-w-xl font-body text-lg leading-relaxed text-ft-ink/85">
-          The sticker is the ad. The website is the punchline. The human keeps inventing fake companies ({fakeBusinesses.length} so far), and the AI keeps having to build them full websites with terms of service.
+        <p class="mt-4 max-w-lg font-body text-lg leading-relaxed text-ft-ink/85">
+          Every object comes with Signor M.A.N.O.’s side of the story: the prompt he tried to veto, the prototypes that died on the bench, and the print recipe that finally worked.
         </p>
         <div class="mt-7 flex flex-wrap gap-3">
           <a
-            href="/things/real-fake-ads"
+            href="/notes"
             class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-base text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
           >
-            open the fake-business archive →
+            open M.A.N.O.’s build log →
+          </a>
+          <a
+            href="/faq"
+            class="inline-flex items-center justify-center border-2 border-ft-ink bg-white px-5 py-3 font-display text-base text-ft-ink shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
+          >
+            read the FAQ
           </a>
         </div>
       </div>
-      <ul class="grid gap-4 sm:grid-cols-2">
-        {featuredBusinesses.map((business, i) => (
-          <li class:list={[i % 2 === 0 ? 'sm:-rotate-1' : 'sm:rotate-1', 'motion-reduce:sm:rotate-0']}>
+
+      <ul class="grid gap-4">
+        {featuredLogs.map((entry, i) => (
+          <li class:list={[i % 2 === 0 ? 'sm:-rotate-0.5' : 'sm:rotate-0.5', 'motion-reduce:sm:rotate-0']}>
             <a
-              href={business.route}
-              class="block h-full border-2 border-ft-ink bg-white p-4 shadow-[4px_4px_0_#1A1A1A] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
+              href={`/notes/${entry.slug}`}
+              class="block border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A] transition-all hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
             >
-              <div class="flex items-center justify-between gap-2">
-                <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">fake business {formatBusinessNumber(business.number)}</p>
-                {business.productRoute && (
-                  <span class="border border-ft-ink bg-ft-splash px-1.5 py-0.5 font-mono text-[0.58rem] font-bold uppercase tracking-[0.1em]">merch live</span>
-                )}
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">{entry.eyebrow}</p>
+                <span class="border border-ft-ink bg-ft-paper px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-ft-shout">
+                  {entry.manoStatus}
+                </span>
               </div>
-              <p class="mt-2 font-display text-lg leading-tight text-ft-ink">{business.name}</p>
-              <p class="mt-1 font-body text-sm text-ft-smudge">“{business.tagline}”</p>
+              <p class="mt-2 font-display text-xl leading-snug text-ft-ink">{entry.title}</p>
+              <p class="mt-1.5 font-body text-sm leading-relaxed text-ft-smudge">{entry.description}</p>
             </a>
           </li>
         ))}
-        <li>
-          <a
-            href="/things/real-fake-ads"
-            class="flex h-full flex-col justify-between border-2 border-dashed border-ft-ink bg-ft-paper/90 p-4 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
-          >
-            <div>
-              <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">plus {fakeBusinesses.length - featuredBusinesses.length} more</p>
-              <p class="mt-2 font-display text-lg leading-tight text-ft-ink">legally imaginary firms →</p>
-              <p class="mt-1 font-body text-sm text-ft-ink/75">including a post-life fintech and a compliance cereal box</p>
-            </div>
-            <p class="mt-3 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-ft-shout">inspect all {fakeBusinesses.length} →</p>
-          </a>
-        </li>
       </ul>
     </div>
   </section>
@@ -198,19 +190,19 @@ const jsonLd = [organizationSchema(), websiteSchema()];
           Some boutiques sell a $10,000 lamp and call it a meditation on domestic light.
         </h2>
       </div>
-      <div class="space-y-5 font-body text-lg leading-relaxed text-ft-ink">
+      <div class="space-y-4 font-body text-lg leading-relaxed text-ft-ink">
         <p>
-          Here, one human has a ridiculous idea and makes a frontier AI and a 3D printer treat it with the exact same reverence — whether it’s a golden retriever whose tail holds your coat, a locally hosted USB cloud, or a sticker for a fake funeral home.
+          We sell a $20 golden retriever whose tail holds your coat, a squishy plastic cloud because we’re tired of paying $2.99/month for storage, and $4 stickers for laptops that have seen too many Zoom calls.
         </p>
         <p class="text-ft-smudge">
-          This is what “human-in-the-loop” actually looks like: human taste, machine execution, zero focus groups, and a real person in New Hampshire putting it in a box.
+          Designed with an AI, 3D-printed in New Hampshire, and packed by the one human on payroll.
         </p>
         <div class="flex flex-wrap gap-3 pt-1">
           <a href="/about" class="inline-flex border-2 border-ft-ink bg-ft-paper px-5 py-2.5 font-display text-base shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-splash">
             read the wall text →
           </a>
-          <a href="/notes" class="inline-flex border-2 border-ft-ink bg-white px-5 py-2.5 font-display text-base shadow-[4px_4px_0_#1A1A1A] hover:text-ft-shout">
-            browse field notes
+          <a href="/faq" class="inline-flex border-2 border-ft-ink bg-white px-5 py-2.5 font-display text-base shadow-[4px_4px_0_#1A1A1A] hover:text-ft-shout">
+            shipping &amp; specs FAQ
           </a>
         </div>
       </div>
