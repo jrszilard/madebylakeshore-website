@@ -29,11 +29,17 @@ const jsonLd = [
   ]),
 ];
 ---
-<BaseLayout title={note.title} description={note.description} jsonLd={jsonLd}>
-  <article class="mx-auto max-w-3xl px-6 py-14 md:py-20">
-    <a href="/notes" class="inline-block font-body text-sm text-ft-smudge hover:text-ft-shout">← back to notes</a>
+<BaseLayout mano="reading" title={note.title} description={note.description} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-3xl px-6 py-12 md:py-16">
+    <nav aria-label="Breadcrumb" class="mb-8 font-mono text-xs tracking-wide text-ft-smudge">
+      <a href="/" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">~</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/notes" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">notes</a>
+      <span aria-hidden="true"> / </span>
+      <span class="text-ft-ink" aria-current="page">{note.slug}</span>
+    </nav>
 
-    <header class="mt-8 border-2 border-ft-ink bg-white p-6 shadow-[8px_8px_0_#1A1A1A] md:p-8">
+    <header class="border-2 border-ft-ink bg-white p-6 shadow-[8px_8px_0_#1A1A1A] md:p-8">
       <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">{note.eyebrow}</p>
       <h1 class="mt-5 font-display text-big leading-tight md:text-huge">{note.title}</h1>
       <p class="mt-5 font-body text-xl leading-relaxed text-ft-smudge">{note.description}</p>

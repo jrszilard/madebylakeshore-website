@@ -3,6 +3,8 @@ import '../styles/global.css';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/cart/CartDrawer.tsx';
+import ManoCompanion from '../components/ManoCompanion';
+import type { ManoCue } from '../lib/mano/repertoire';
 import { fetchSettings } from '../lib/sanity';
 
 type JsonLd = Record<string, unknown> | Array<Record<string, unknown>>;
@@ -12,6 +14,7 @@ interface Props {
   description?: string;
   ogImagePath?: string;
   jsonLd?: JsonLd;
+  mano?: ManoCue; // opt-in storefront pages only; never mount in checkout
 }
 
 const {
@@ -19,6 +22,7 @@ const {
   description = 'Handmade stickers, t-shirts, and other small ridiculous things.',
   ogImagePath,
   jsonLd,
+  mano,
 } = Astro.props;
 
 // The free-US-shipping threshold is content (Sanity), so the cart nudge stays in
@@ -30,7 +34,12 @@ const usZone = ftSettings?.shippingZones?.find((z) =>
 );
 const freeShippingThresholdCents = usZone?.freeShippingThresholdCents ?? null;
 
-const siteTitle = title === 'Home' ? 'fattamano' : `${title} — fattamano`;
+const siteTitle =
+  title === 'Home'
+    ? 'fattamano'
+    : /(?:—|-|\|)\s*fattamano\s*$/i.test(title)
+      ? title
+      : `${title} — fattamano`;
 // The path always starts with a single slash here. The 404 page is rendered for whatever was asked for, and a
 // path starting "//other.site/" would otherwise be read as an address on that site.
 const canonical = new URL(Astro.url.pathname.replace(/^\/+/, '/'), Astro.site).toString();
@@ -76,6 +85,7 @@ const jsonLdItems = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
       <slot />
     </main>
     <Footer />
+    {mano && <ManoCompanion client:only="react" page={mano} />}
     <CartDrawer client:load freeShippingThresholdCents={freeShippingThresholdCents} />
   </body>
 </html>

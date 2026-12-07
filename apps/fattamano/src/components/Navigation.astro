@@ -13,20 +13,27 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 function isActive(href: string) {
   if (href === '/') return currentPath === '/';
+  if (href === '/things') {
+    return (
+      currentPath === '/things' ||
+      (currentPath.startsWith('/things/') && !currentPath.startsWith('/things/real-fake-ads'))
+    );
+  }
   return currentPath === href || currentPath.startsWith(`${href}/`);
 }
 ---
-<nav class="border-b-2 border-ft-ink bg-ft-paper">
-  <div class="relative max-w-6xl mx-auto px-6 py-4">
+<nav class="sticky top-0 z-40 border-b-2 border-ft-ink bg-ft-paper/95 backdrop-blur-sm">
+  <div class="relative max-w-6xl mx-auto px-6 py-3.5">
     <div class="flex items-center justify-between gap-4">
       <a
         href="/"
-        class="font-display text-2xl tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
+        class="inline-flex items-baseline gap-2 font-display text-2xl tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
       >
-        <span class="text-ft-shout">fatta</span><span>mano</span>
+        <span><span class="text-ft-shout">fatta</span><span>mano</span></span>
+        <span class="hidden font-mono text-[0.62rem] uppercase tracking-[0.18em] text-ft-smudge lg:inline">/ human taste, machine-made</span>
       </a>
 
-      <ul class="hidden gap-6 font-body text-sm md:flex">
+      <ul class="hidden items-center gap-6 font-body text-sm md:flex">
         {navItems.map((item) => {
           const active = isActive(item.href);
           return (

@@ -1,6 +1,7 @@
 ---
 import { urlFor } from '../lib/sanity';
-import { formatPrice } from '../lib/format';
+import { formatCategory, formatPrice } from '../lib/format';
+import { getCampaignByProductSlug } from '../lib/campaigns';
 import type { FattamanoProduct } from '../lib/types';
 
 interface Props {
@@ -12,55 +13,85 @@ interface Props {
 
 const { product, rotate = 'none', catalogNumber = 1, freeShippingThresholdCents = null } = Astro.props;
 const thumb = product.images?.[0];
-const thumbUrl = thumb ? urlFor(thumb)?.width(900).height(900).fit('crop').url() ?? null : null;
+const isSticker = product.category === 'sticker';
+// Stickers are often horizontal cards (3.5x2.5): avoid Sanity server-side square
+// cropping so the full ad copy and punchline stay completely readable.
+const thumbUrl = thumb
+  ? isSticker
+    ? urlFor(thumb)?.width(900).url() ?? null
+    : urlFor(thumb)?.width(900).height(900).fit('crop').url() ?? null
+  : null;
 const priceLabel = formatPrice(product.priceCents, product.priceDisplayOverride);
 const objectNumber = String(catalogNumber).padStart(3, '0');
+const campaign = getCampaignByProductSlug(product.slug.current);
 
 const rotateClass =
-  rotate === 'left' ? '-rotate-1.5' : rotate === 'right' ? 'rotate-1.5' : '';
+  rotate === 'left' ? '-rotate-1' : rotate === 'right' ? 'rotate-1' : '';
+
+const liveAvailable = product.status === 'available' && Boolean(product.buyUrl || (product.stock ?? 0) > 0);
+const lowStock = liveAvailable && typeof product.stock === 'number' && product.stock > 0 && product.stock <= 5;
 
 const statusOverlay =
-  product.status === 'sold_out'
+  product.status === 'sold_out' || (product.status === 'available' && !liveAvailable)
     ? 'already acquired'
     : product.status === 'coming_soon'
     ? 'materializing'
     : product.status === 'concept'
-    ? 'conceptual object'
-    : 'available-ish';
+    ? 'concept only'
+    : lowStock
+    ? `only ${product.stock} left`
+    : 'in stock';
 
 const statusClasses =
-  product.status === 'available'
+  liveAvailable && lowStock
     ? 'bg-ft-shout text-ft-paper'
-    : product.status === 'concept'
+    : liveAvailable
     ? 'bg-ft-splash text-ft-ink'
+    : product.status === 'concept'
+    ? 'bg-ft-paper text-ft-ink'
     : 'bg-ft-ink text-ft-paper';
 
-const categoryLabel = product.category
-  ? product.category.replace(/_/g, ' ')
-  : 'unclassified';
-const liveAvailable = product.status === 'available' && Boolean(product.buyUrl || (product.stock ?? 0) > 0);
-const lowStock = liveAvailable && typeof product.stock === 'number' && product.stock > 0 && product.stock <= 5;
+const categoryLabel = formatCategory(product.category);
+const qualifiesForFreeShipping =
+  liveAvailable &&
+  typeof freeShippingThresholdCents === 'number' &&
+  freeShippingThresholdCents > 0 &&
+  typeof product.priceCents === 'number' &&
+  product.priceCents >= freeShippingThresholdCents;
 const freeShippingLabel =
   typeof freeShippingThresholdCents === 'number' && freeShippingThresholdCents > 0
-    ? `free U.S. shipping at $${(freeShippingThresholdCents / 100).toFixed(0)}`
+    ? qualifiesForFreeShipping
+      ? 'ships free in the U.S.'
+      : `free U.S. shipping at $${(freeShippingThresholdCents / 100).toFixed(0)}`
     : null;
 ---
 <a
   href={`/things/${product.slug.current}`}
-  class={`group block ${rotateClass} transition-transform hover:rotate-0 hover:scale-[1.015] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout focus-visible:outline-offset-4 motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:scale-100`}
+  data-product-card
+  data-category={product.category || 'other'}
+  data-campaign={campaign ? 'real-fake-ads' : ''}
+  class={`group block h-full ${rotateClass} transition-transform hover:rotate-0 hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout focus-visible:outline-offset-4 motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:translate-y-0`}
 >
-  <article class="h-full border-2 border-ft-ink bg-white shadow-[6px_6px_0_#1A1A1A] transition-shadow group-hover:shadow-[3px_3px_0_#1A1A1A]">
-    <div class="flex items-center justify-between border-b-2 border-ft-ink bg-ft-paper px-3 py-2 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-ft-smudge">
+  <article class="flex h-full flex-col border-2 border-ft-ink bg-white shadow-[6px_6px_0_#1A1A1A] transition-shadow group-hover:shadow-[3px_3px_0_#1A1A1A]">
+    <div class="flex items-center justify-between gap-2 border-b-2 border-ft-ink bg-ft-paper px-3 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ft-smudge">
       <span>Object No. {objectNumber}</span>
-      <span>{categoryLabel}</span>
+      <span class="truncate">{categoryLabel}</span>
     </div>
 
-    <div class="relative aspect-square overflow-hidden bg-ft-paper">
+    <div class:list={[
+      'relative aspect-square overflow-hidden',
+      isSticker ? 'bg-[#f4f1e8] p-4 flex items-center justify-center' : 'bg-ft-paper',
+    ]}>
       {thumbUrl ? (
         <img
           src={thumbUrl}
           alt={product.title}
-          class="h-full w-full object-cover grayscale-[12%] transition duration-300 group-hover:grayscale-0 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          class:list={[
+            'transition duration-300 motion-reduce:transition-none',
+            isSticker
+              ? 'max-h-full max-w-full object-contain drop-shadow-[0_3px_6px_rgba(26,26,26,0.16)] group-hover:scale-[1.03] motion-reduce:group-hover:scale-100'
+              : 'h-full w-full object-cover group-hover:scale-[1.03] motion-reduce:group-hover:scale-100',
+          ]}
           loading="lazy"
         />
       ) : (
@@ -71,34 +102,50 @@ const freeShippingLabel =
           </p>
         </div>
       )}
-      <span class={`absolute right-3 top-3 border-2 border-ft-ink px-2 py-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] ${statusClasses}`}>
+      <span class={`absolute right-3 top-3 border-2 border-ft-ink px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase tracking-[0.14em] shadow-[2px_2px_0_#1A1A1A] ${statusClasses}`}>
         {statusOverlay}
       </span>
+      {campaign && (
+        <span class="absolute bottom-3 left-3 border-2 border-ft-ink bg-ft-ink px-2 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-ft-splash">
+          Real Fake Ad
+        </span>
+      )}
     </div>
 
-    <div class="border-t-2 border-ft-ink p-4">
-      <p class="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-ft-smudge">
-        human-made / machine-catalogued
-      </p>
-      <h3 class="mt-3 font-display text-2xl leading-tight text-ft-ink group-hover:text-ft-shout">
+    <div class="flex flex-1 flex-col border-t-2 border-ft-ink p-4">
+      {campaign && (
+        <p class="font-mono text-[0.64rem] uppercase tracking-[0.15em] text-ft-smudge">
+          evidence for: {campaign.name}
+        </p>
+      )}
+      <h3 class:list={[
+        'font-display text-2xl leading-tight text-ft-ink group-hover:text-ft-shout',
+        campaign ? 'mt-1.5' : 'mt-0.5',
+      ]}>
         {product.title}
       </h3>
       {product.tagline && (
         <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">{product.tagline}</p>
       )}
 
-      <div class="mt-5 flex items-end justify-between gap-4 border-t border-dashed border-ft-smudge pt-4">
-        <div>
-          <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">acquisition fee</p>
-          <p class="font-display text-xl text-ft-shout">{priceLabel || 'inquire spiritually'}</p>
-          {lowStock && <p class="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ft-shout">only {product.stock} left</p>}
-          {liveAvailable && freeShippingLabel && !lowStock && (
-            <p class="mt-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ft-smudge">{freeShippingLabel}</p>
-          )}
+      <div class="mt-auto pt-5">
+        <div class="flex items-end justify-between gap-4 border-t border-dashed border-ft-smudge pt-4">
+          <div>
+            <p class="font-mono text-[0.64rem] uppercase tracking-[0.16em] text-ft-smudge">acquisition fee</p>
+            <p class="font-display text-xl text-ft-shout">{priceLabel || 'inquire spiritually'}</p>
+            {liveAvailable && freeShippingLabel && (
+              <p class:list={[
+                'mt-1 font-mono text-[0.62rem] uppercase tracking-[0.12em]',
+                qualifiesForFreeShipping ? 'font-bold text-ft-olive' : 'text-ft-smudge',
+              ]}>
+                {freeShippingLabel}
+              </p>
+            )}
+          </div>
+          <span class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ft-ink underline decoration-ft-splash decoration-4 underline-offset-4 group-hover:text-ft-shout">
+            {liveAvailable ? 'acquire →' : 'inspect →'}
+          </span>
         </div>
-        <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-ink underline decoration-ft-splash decoration-4 underline-offset-4">
-          {liveAvailable ? 'view & buy →' : 'inspect →'}
-        </span>
       </div>
     </div>
   </article>

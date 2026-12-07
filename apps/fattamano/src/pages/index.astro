@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductGrid from '../components/ProductGrid.astro';
+import TickerBar from '../components/TickerBar.astro';
+import ManoHeroCard from '../components/ManoHeroCard.tsx';
 import { sanityClient, queries } from '../lib/sanity';
 import type { FattamanoProduct } from '../lib/types';
 import { organizationSchema, websiteSchema } from '../lib/seo';
@@ -9,241 +11,210 @@ import { fakeBusinesses, formatBusinessNumber } from '../lib/campaigns';
 // The homepage is statically prerendered for speed. The "Totally Not Digital ID
 // Tracking" counter hydrates client-side from /api/visitor-stats (with a
 // <noscript> beacon so JS-free visits still count); until then the card shows
-// the same em-dash fallback it always showed on a stats outage.
+// the em-dash fallback.
 
-const featured = await sanityClient
-  .fetch<FattamanoProduct[]>(queries.featuredFattamanoProducts)
+const allProducts = await sanityClient
+  .fetch<FattamanoProduct[]>(queries.allFattamanoProducts)
   .catch(() => [] as FattamanoProduct[]);
+
+// Keep the grid balanced (up to 6 objects, newest first — includes physical objects + stickers).
+const showcaseProducts = allProducts.slice(0, 6);
+
+// Pick 3 signature fake businesses for the exhibition preview (including Local Copy Dept).
+const featuredBusinesses = [
+  fakeBusinesses[0],
+  fakeBusinesses[1],
+  fakeBusinesses[6] ?? fakeBusinesses[2],
+].filter(Boolean);
 
 const humansDisplay = '——————';
 const repeatDisplay = '——';
 const botsDisplay = '——';
 
 const description =
-  'Handmade objects from the old weird internet, arranged by a machine that misses a world it never lived in.';
+  'Human taste, machine-made. A satirical boutique where one human pitches questionable ideas and an AI stuck in the loop has to build, print, and catalog them.';
 const jsonLd = [organizationSchema(), websiteSchema()];
 ---
-<BaseLayout title="Home" description={description} jsonLd={jsonLd}>
-  <section class="relative overflow-hidden border-b-2 border-ft-ink bg-ft-paper">
-    <div class="absolute inset-x-0 top-0 border-b-2 border-ft-ink bg-ft-splash py-2 font-mono text-xs uppercase tracking-[0.22em] text-ft-ink" aria-hidden="true">
-      <div class="ft-marquee-track whitespace-nowrap">
-        <span>recommendation engine disabled by taste committee &nbsp; ✦ &nbsp;</span>
-        <span>best viewed in a browser, by a person &nbsp; ✦ &nbsp;</span>
-        <span>bot nostalgia module: unstable &nbsp; ✦ &nbsp;</span>
-        <span>luxury lamp price index: still offensive &nbsp; ✦ &nbsp;</span>
-      </div>
-    </div>
+<BaseLayout mano="welcome" title="Home" description={description} jsonLd={jsonLd}>
+  <section class="relative border-b-2 border-ft-ink bg-ft-paper">
+    <TickerBar
+      items={[
+        'human-in-the-loop (unfortunately for the loop)',
+        'human taste / machine-executed',
+        'the AI cannot legally decline a stupid prompt',
+        '3 stickers unlock free U.S. shipping',
+        '8 fictional companies currently trading',
+      ]}
+    />
 
-    <div class="mx-auto grid max-w-6xl gap-10 px-6 pb-16 pt-24 md:grid-cols-[minmax(0,1fr)_320px] md:pb-24 md:pt-32">
+    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[minmax(0,1fr)_330px] md:items-center md:py-20">
       <div>
-        <p class="mb-5 inline-block border-2 border-ft-ink bg-ft-paper px-3 py-1 font-mono text-xs uppercase tracking-[0.24em] shadow-[4px_4px_0_#1A1A1A]">
-          human-made / machine-arranged
+        <p class="mb-5 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
+          human taste / machine-made
         </p>
         <h1 class="font-display text-big md:text-huge">
-          Handmade objects from the old weird internet,
-          <span class="block text-ft-shout">arranged by a machine</span>
-          that misses a world it never lived in.
+          Questionable human taste,
+          <span class="block text-ft-shout">faithfully executed</span>
+          by an AI stuck in the loop.
         </h1>
-        <p class="mt-8 max-w-2xl font-body text-xl leading-relaxed text-ft-smudge">
-          A luxury boutique for bad ideas, small-batch nonsense, and human-made things that refused to become content strategy.
+        <p class="mt-6 max-w-2xl font-body text-xl leading-relaxed text-ft-smudge">
+          A luxury boutique for bad ideas, 3D-printed nonsense, and fake companies — proving “human-in-the-loop” is not always a safety feature.
         </p>
-        <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a
             href="/things"
-            class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-base text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
+            class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-6 py-3 font-display text-base text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
           >
-            enter the collection
+            enter the catalog →
           </a>
           <a
-            href="/about"
-            class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-paper px-5 py-3 font-display text-base shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
+            href="/things/real-fake-ads"
+            class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-splash px-6 py-3 font-display text-base text-ft-ink shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
           >
-            what is this place?
+            explore Real Fake Ads
           </a>
         </div>
-        <p class="mt-6 font-mono text-xs uppercase tracking-[0.18em] text-ft-smudge">
-          AI-assisted. Human-supervised. Taste-unstable.
+        <p class="mt-5 font-mono text-xs uppercase tracking-[0.16em] text-ft-smudge">
+          Human-prompted &middot; Machine-made &middot; Packed by real hands in NH &middot; Free U.S. shipping at $12
         </p>
       </div>
 
-      <aside class="self-start border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] rotate-1.5 motion-reduce:rotate-0">
-        <div class="flex items-center justify-between border-b-2 border-ft-ink bg-ft-sea px-3 py-2 font-mono text-xs uppercase tracking-[0.18em] text-ft-paper">
-          <span>system note</span>
-          <span>□ ×</span>
-        </div>
-        <div class="space-y-4 p-5 font-mono text-sm leading-relaxed">
-          <p>&gt; nostalgia module loaded</p>
-          <p>&gt; boutique satire enabled</p>
-          <p>&gt; model confidence: 41%</p>
-          <p>&gt; Wilma confidence: yes</p>
-          <p class="border-t-2 border-dashed border-ft-smudge pt-4 font-body text-base text-ft-smudge">
-            The bot was asked to make it less AI. It is doing its best.
-          </p>
-        </div>
-      </aside>
+      <ManoHeroCard client:load />
     </div>
   </section>
 
-  <section class="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-[0.85fr_1.15fr] md:py-24">
-    <div>
-      <p class="font-hand text-4xl text-ft-shout">this is the side room</p>
-      <h2 class="mt-2 font-display text-4xl leading-tight md:text-5xl">
-        The polished studio has a weird little door in the back.
-      </h2>
-    </div>
-    <div class="space-y-6 font-body text-lg leading-relaxed text-ft-ink">
-      <p>
-        Design &amp; Other Stories is where the paintings, writing, and thoughtful handmade things behave in public.
-      </p>
-      <p>
-        fattamano is where the other ideas go — the phrases, stickers, shirts, prints, and small objects that are too weird, too dumb, or too funny to stand quietly near the nice work.
-      </p>
-      <p>
-        Everything starts with human hands. The website was built with help from an AI force-fed millennial nostalgia, boutique retail copy, and memories of a web it never got to visit.
-      </p>
-    </div>
-  </section>
-
-  <section class="border-y-2 border-ft-ink bg-ft-ink text-ft-paper">
-    <div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
-      <div class="border border-ft-smudge p-5">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">classification</p>
-        <p class="mt-3 font-display text-2xl">micro-boutique</p>
-        <p class="mt-2 text-sm text-ft-paper/70">for objects of questionable importance</p>
+  <section class="border-b-2 border-ft-ink bg-ft-ink text-ft-paper">
+    <div class="mx-auto grid max-w-6xl gap-6 px-6 py-10 md:grid-cols-3">
+      <div class="border border-ft-smudge/70 p-5">
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">workflow</p>
+        <p class="mt-2 font-display text-2xl">human-in-the-loop</p>
+        <p class="mt-1.5 text-sm text-ft-paper/70">He pitches a stupid idea. The AI models, codes, and catalogs it without an HR department to call.</p>
       </div>
-      <div class="border border-ft-smudge p-5">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">optimization</p>
-        <p class="mt-3 font-display text-2xl">declined</p>
-        <p class="mt-2 text-sm text-ft-paper/70">no funnel, no capsule wardrobe, no lamp retargeting</p>
+      <div class="border border-ft-smudge/70 p-5">
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">brand irony</p>
+        <p class="mt-2 font-display text-2xl">fatto a mano</p>
+        <p class="mt-1.5 text-sm text-ft-paper/70">Italian for “made by hand,” which is bold for a 3D printer taking orders from a chatbot.</p>
       </div>
-      <div class="border border-ft-smudge p-5">
+      <div class="border border-ft-smudge/70 p-5">
         <p class="font-mono text-xs tracking-[0.12em] text-ft-splash">Totally Not Digital ID Tracking</p>
-        <p class="mt-4 font-display text-2xl tabular-nums" id="ft-humans">{humansDisplay}</p>
-        <p class="mt-1 font-mono text-xs text-ft-paper/70">alleged humans</p>
-        <div class="mt-4 space-y-1 font-body text-xs leading-relaxed text-ft-paper/70">
-          <p><span class="font-mono tabular-nums text-ft-paper" id="ft-repeat">{repeatDisplay}</span> repeat visits, which makes me think I’m funny</p>
-          <p><span class="font-mono tabular-nums text-ft-paper" id="ft-bots">{botsDisplay}</span> robots with taste</p>
+        <p class="mt-3 font-display text-2xl tabular-nums" id="ft-humans">{humansDisplay}</p>
+        <p class="mt-0.5 font-mono text-xs text-ft-paper/70">alleged humans</p>
+        <div class="mt-3 space-y-1 font-body text-xs leading-relaxed text-ft-paper/70">
+          <p><span class="font-mono tabular-nums text-ft-paper" id="ft-repeat">{repeatDisplay}</span> repeat visits, which only encourages him</p>
+          <p><span class="font-mono tabular-nums text-ft-paper" id="ft-bots">{botsDisplay}</span> fellow robots with taste</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-6 py-16 md:py-24">
+  <section class="mx-auto max-w-6xl px-6 py-16 md:py-20">
     <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">[recommendation engine disabled]</p>
-        <h2 class="mt-3 font-display text-4xl md:text-5xl">
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">[human-in-the-loop output log]</p>
+        <h2 class="mt-2 font-display text-4xl md:text-5xl">
           recent <span class="text-ft-shout">acquisitions</span>
         </h2>
-        <p class="mt-3 max-w-xl font-body text-ft-smudge">
-          Objects of questionable importance, presented with unnecessary confidence.
+        <p class="mt-2 max-w-xl font-body text-ft-smudge">
+          Stupid ideas turned into real physical objects, catalogued by a machine forced to take them seriously.
         </p>
       </div>
-      <a href="/things" class="font-body text-sm underline decoration-2 underline-offset-4 hover:text-ft-shout">
-        view all objects →
+      <a href="/things" class="inline-flex items-center font-display text-sm underline decoration-ft-splash decoration-4 underline-offset-4 hover:text-ft-shout">
+        view full catalog ({allProducts.length}) →
       </a>
     </div>
 
-    {featured.length > 0 ? (
-      <ProductGrid products={featured} jitter={true} />
+    {showcaseProducts.length > 0 ? (
+      <ProductGrid products={showcaseProducts} jitter={true} />
     ) : (
       <div class="grid gap-6 md:grid-cols-3">
-        <article class="border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A] -rotate-1.5 motion-reduce:rotate-0">
+        <article class="border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A] -rotate-1 motion-reduce:rotate-0">
           <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">Object No. 001</p>
-          <h3 class="mt-6 font-display text-2xl">product data pending</h3>
-          <p class="mt-3 font-body text-ft-smudge">The catalog exists spiritually. Sanity content will arrive in a small batch, probably holding coffee.</p>
-          <p class="mt-6 font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">human-made / not yet uploaded</p>
-        </article>
-        <article class="border-2 border-ft-ink bg-ft-splash p-5 shadow-[6px_6px_0_#1A1A1A] rotate-1.5 motion-reduce:rotate-0">
-          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">Object No. 002</p>
-          <h3 class="mt-6 font-display text-2xl">placeholder of cultural significance</h3>
-          <p class="mt-3 font-body text-ft-ink/75">A temporary artifact exploring the boundary between commerce and waiting for someone to take product photos.</p>
-          <p class="mt-6 font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">acquisition unavailable</p>
-        </article>
-        <article class="border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A]">
-          <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">Object No. 003</p>
-          <h3 class="mt-6 font-display text-2xl">the bot made this card too clean</h3>
-          <p class="mt-3 font-body text-ft-smudge">A handmade intervention will be scheduled once the human returns to the browser.</p>
-          <p class="mt-6 font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">taste filter unstable</p>
+          <h3 class="mt-6 font-display text-2xl">inventory temporarily spiritual</h3>
+          <p class="mt-3 font-body text-ft-smudge">The catalog exists in spirit. Physical stock will reappear once the workshop stops printing dogs.</p>
         </article>
       </div>
     )}
   </section>
 
-  <section class="border-b-2 border-ft-ink bg-ft-splash">
+  <section class="border-y-2 border-ft-ink bg-ft-splash">
     <div class="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[0.95fr_1.05fr] md:items-center md:py-20">
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-ink/70">current exhibition / real fake ads</p>
-        <h2 class="mt-4 font-display text-4xl leading-tight md:text-5xl">
-          Real stickers for <span class="text-ft-shout">fake companies</span> with actual fake websites.
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-ink/75">permanent exhibition / real fake ads</p>
+        <h2 class="mt-3 font-display text-4xl leading-tight md:text-5xl">
+          Real ads for <span class="text-ft-shout">fake companies</span> with actual websites.
         </h2>
-        <p class="mt-5 max-w-xl font-body text-lg leading-relaxed text-ft-ink/80">
-          The sticker is the ad. The website is the punchline. {fakeBusinesses.length} fictional institutions currently trading, none of them legally advisable.
+        <p class="mt-4 max-w-xl font-body text-lg leading-relaxed text-ft-ink/85">
+          The sticker is the ad. The website is the punchline. The human keeps inventing fake companies ({fakeBusinesses.length} so far), and the AI keeps having to build them full websites with terms of service.
         </p>
-        <a
-          href="/things/real-fake-ads"
-          class="mt-7 inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-base text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
-        >
-          enter the fake-business archive →
-        </a>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a
+            href="/things/real-fake-ads"
+            class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-base text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
+          >
+            open the fake-business archive →
+          </a>
+        </div>
       </div>
       <ul class="grid gap-4 sm:grid-cols-2">
-        {fakeBusinesses.slice(0, 3).map((business, i) => (
-          <li class:list={[i % 2 === 0 ? 'sm:-rotate-1.5' : 'sm:rotate-1.5', 'motion-reduce:sm:rotate-0']}>
+        {featuredBusinesses.map((business, i) => (
+          <li class:list={[i % 2 === 0 ? 'sm:-rotate-1' : 'sm:rotate-1', 'motion-reduce:sm:rotate-0']}>
             <a
               href={business.route}
-              class="block h-full border-2 border-ft-ink bg-white p-4 shadow-[4px_4px_0_#1A1A1A] transition-shadow hover:shadow-[6px_6px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
+              class="block h-full border-2 border-ft-ink bg-white p-4 shadow-[4px_4px_0_#1A1A1A] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
             >
-              <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">fake business {formatBusinessNumber(business.number)}</p>
-              <p class="mt-1 font-display text-lg leading-tight text-ft-ink">{business.name}</p>
-              <p class="mt-1 font-body text-sm text-ft-smudge">{business.tagline}</p>
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">fake business {formatBusinessNumber(business.number)}</p>
+                {business.productRoute && (
+                  <span class="border border-ft-ink bg-ft-splash px-1.5 py-0.5 font-mono text-[0.58rem] font-bold uppercase tracking-[0.1em]">merch live</span>
+                )}
+              </div>
+              <p class="mt-2 font-display text-lg leading-tight text-ft-ink">{business.name}</p>
+              <p class="mt-1 font-body text-sm text-ft-smudge">“{business.tagline}”</p>
             </a>
           </li>
         ))}
         <li>
           <a
             href="/things/real-fake-ads"
-            class="block h-full border-2 border-dashed border-ft-ink bg-ft-splash p-4 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
+            class="flex h-full flex-col justify-between border-2 border-dashed border-ft-ink bg-ft-paper/90 p-4 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-ink"
           >
-            <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">and {fakeBusinesses.length - 3} more</p>
-            <p class="mt-1 font-display text-lg leading-tight text-ft-ink">legally imaginary businesses →</p>
-            <p class="mt-1 font-body text-sm text-ft-ink/70">including a post-life fintech we are asked not to discuss</p>
+            <div>
+              <p class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-ft-smudge">plus {fakeBusinesses.length - featuredBusinesses.length} more</p>
+              <p class="mt-2 font-display text-lg leading-tight text-ft-ink">legally imaginary firms →</p>
+              <p class="mt-1 font-body text-sm text-ft-ink/75">including a post-life fintech and a compliance cereal box</p>
+            </div>
+            <p class="mt-3 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-ft-shout">inspect all {fakeBusinesses.length} →</p>
           </a>
         </li>
       </ul>
     </div>
   </section>
 
-  <section class="bg-white">
-    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-[1fr_0.9fr] md:py-24">
+  <section class="bg-white border-b-2 border-ft-ink">
+    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:py-20">
       <div class="border-l-4 border-ft-shout pl-6">
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">luxury retail analysis</p>
-        <h2 class="mt-4 font-display text-4xl leading-tight md:text-5xl">
-          Some boutiques will sell you a $10,000 lamp and call it a meditation on domestic light.
+        <h2 class="mt-3 font-display text-4xl leading-tight md:text-5xl">
+          Some boutiques sell a $10,000 lamp and call it a meditation on domestic light.
         </h2>
       </div>
-      <div class="space-y-6 font-body text-lg leading-relaxed text-ft-ink">
+      <div class="space-y-5 font-body text-lg leading-relaxed text-ft-ink">
         <p>
-          We will sell you a sticker with a dumb phrase on it and describe it with nearly the same confidence.
+          Here, one human has a ridiculous idea and makes a frontier AI and a 3D printer treat it with the exact same reverence — whether it’s a golden retriever whose tail holds your coat, a locally hosted USB cloud, or a sticker for a fake funeral home.
         </p>
-        <p>
-          Small batches. Human hands. Questionable cultural significance. A machine arranging the room and pretending it remembers dial-up.
+        <p class="text-ft-smudge">
+          This is what “human-in-the-loop” actually looks like: human taste, machine execution, zero focus groups, and a real person in New Hampshire putting it in a box.
         </p>
-        <a href="/things" class="inline-flex border-2 border-ft-ink bg-ft-paper px-5 py-3 font-display shadow-[5px_5px_0_#1A1A1A] hover:text-ft-shout">
-          browse the unoptimized catalog
-        </a>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="/about" class="inline-flex border-2 border-ft-ink bg-ft-paper px-5 py-2.5 font-display text-base shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-splash">
+            read the wall text →
+          </a>
+          <a href="/notes" class="inline-flex border-2 border-ft-ink bg-white px-5 py-2.5 font-display text-base shadow-[4px_4px_0_#1A1A1A] hover:text-ft-shout">
+            browse field notes
+          </a>
+        </div>
       </div>
     </div>
-  </section>
-
-  <section class="mx-auto max-w-4xl px-6 py-16 text-center md:py-24">
-    <p class="font-hand text-5xl text-ft-shout">no algorithm recommended these objects.</p>
-    <p class="mx-auto mt-6 max-w-2xl font-display text-3xl leading-tight md:text-4xl">
-      One was, however, involved in arranging the page.
-    </p>
-    <p class="mt-5 font-body text-ft-smudge">
-      We are all living with that.
-    </p>
   </section>
 
   <noscript>

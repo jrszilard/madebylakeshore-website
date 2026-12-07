@@ -1,27 +1,34 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
+import TickerBar from '../../components/TickerBar.astro';
 import { sanityClient, queries } from '../../lib/sanity';
-import type { FattamanoProduct } from '../../lib/types';
+import type { FattamanoProduct, FattamanoSettings } from '../../lib/types';
 import { breadcrumbSchema, collectionPageSchema } from '../../lib/seo';
-import { fakeBusinesses, formatBusinessNumber } from '../../lib/campaigns';
+import { fakeBusinesses, formatBusinessNumber, getCampaignByProductSlug } from '../../lib/campaigns';
 
 export const prerender = true;
 
-// Registry-driven Real Fake Ads callout: the two founding firms get feature cards,
-// the rest are the "newly incorporated" link cluster. Never hand-edited again.
-const foundingBusinesses = fakeBusinesses.slice(0, 2);
-const newBusinesses = fakeBusinesses.slice(2);
+const [products, settings] = await Promise.all([
+  sanityClient.fetch<FattamanoProduct[]>(queries.allFattamanoProducts).catch(() => [] as FattamanoProduct[]),
+  sanityClient.fetch<FattamanoSettings | null>(queries.fattamanoSettings).catch(() => null),
+]);
 
-const products = await sanityClient
-  .fetch<FattamanoProduct[]>(queries.allFattamanoProducts)
-  .catch(() => []);
+const usZone = settings?.shippingZones?.find((zone) =>
+  zone.countryCodes?.some((code) => code.trim().toUpperCase() === 'US'),
+);
+const freeShippingDollars =
+  typeof usZone?.freeShippingThresholdCents === 'number'
+    ? `$${(usZone.freeShippingThresholdCents / 100).toFixed(0)}`
+    : '$12';
 
 const availableCount = products.filter((p) => p.status === 'available').length;
-const conceptCount = products.filter((p) => p.status === 'concept').length;
-const categoryCount = new Set(products.map((p) => p.category).filter(Boolean)).size;
+const stickerCount = products.filter((p) => p.category === 'sticker').length;
+const objectCount = products.filter((p) => p.category !== 'sticker').length;
+const realFakeAdCount = products.filter((p) => Boolean(getCampaignByProductSlug(p.slug.current))).length;
+
 const description =
-  'The unoptimized catalog of fattamano objects: handmade stickers, shirts, prints, concepts, and questionable acquisitions.';
+  'The unoptimized catalog of fattamano objects: handmade stickers, 3D-printed objects, and Real Fake Ads artifacts.';
 const jsonLd = [
   collectionPageSchema({ name: 'fattamano things', description, path: '/things' }),
   breadcrumbSchema([
@@ -31,208 +38,225 @@ const jsonLd = [
 ];
 ---
 <BaseLayout
+  mano="catalog"
   title="things"
   description={description}
   jsonLd={jsonLd}
 >
-  <section class="things-page relative overflow-hidden border-b-2 border-ft-ink bg-ft-paper">
-    <div class="absolute inset-x-0 top-0 border-b-2 border-ft-ink bg-ft-splash py-2 font-mono text-xs uppercase tracking-[0.22em] text-ft-ink" aria-hidden="true">
-      <div class="ft-marquee-track whitespace-nowrap">
-        <span>catalog compiled under human supervision &nbsp; ✦ &nbsp;</span>
-        <span>objects may contain jokes, ink, adhesive, or cultural overreach &nbsp; ✦ &nbsp;</span>
-        <span>algorithmic usefulness: unverified &nbsp; ✦ &nbsp;</span>
-        <span>acquisition department open emotionally &nbsp; ✦ &nbsp;</span>
-      </div>
-    </div>
+  <section class="things-page relative border-b-2 border-ft-ink bg-ft-paper">
+    <TickerBar
+      items={[
+        'human taste / machine-made',
+        'the bot tried to talk him out of at least three of these',
+        'human-in-the-loop (no appeals process)',
+        `free U.S. shipping at ${freeShippingDollars}`,
+      ]}
+    />
 
-    <div class="mx-auto grid max-w-6xl gap-10 px-6 pb-14 pt-24 md:grid-cols-[1fr_330px] md:pb-20 md:pt-28">
+    <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1fr_340px] md:items-center md:py-16">
       <header>
-        <p class="mb-5 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
-          inventory / unoptimized
+        <p class="mb-4 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
+          inventory / human-in-the-loop
         </p>
         <h1 class="font-display text-big md:text-huge">
           The <span class="text-ft-shout">collection</span>
         </h1>
-        <p class="mt-6 max-w-2xl font-body text-xl leading-relaxed text-ft-smudge">
-          Small-batch handmade objects, catalogued with the confidence of a shop that might also sell you a lamp for the price of a used car.
+        <p class="mt-4 max-w-2xl font-body text-lg leading-relaxed text-ft-smudge md:text-xl">
+          Human taste, machine-made. Every object here started as a questionable idea that an AI and a 3D printer were politely unable to refuse.
         </p>
       </header>
 
-      <aside class="self-start border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] -rotate-1.5 motion-reduce:rotate-0">
+      <aside class="self-start border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] -rotate-1 motion-reduce:rotate-0">
         <div class="border-b-2 border-ft-ink bg-ft-sea px-4 py-2 font-mono text-xs uppercase tracking-[0.18em] text-ft-paper">
           catalog status
         </div>
         <div class="grid grid-cols-3 divide-x-2 divide-ft-ink text-center">
-          <div class="p-4">
+          <div class="p-3.5">
             <p class="font-display text-3xl text-ft-shout">{products.length}</p>
-            <p class="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-smudge">objects</p>
+            <p class="mt-1 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-ft-smudge">objects</p>
           </div>
-          <div class="p-4">
+          <div class="p-3.5">
             <p class="font-display text-3xl text-ft-shout">{availableCount}</p>
-            <p class="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-smudge">available</p>
+            <p class="mt-1 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-ft-smudge">in stock</p>
           </div>
-          <div class="p-4">
-            <p class="font-display text-3xl text-ft-shout">{categoryCount || conceptCount}</p>
-            <p class="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-smudge">taxonomies</p>
+          <div class="p-3.5">
+            <p class="font-display text-3xl text-ft-olive">{freeShippingDollars}</p>
+            <p class="mt-1 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-ft-smudge">free US ship</p>
           </div>
         </div>
-        <div class="border-t-2 border-dashed border-ft-smudge p-4 font-mono text-xs uppercase tracking-[0.16em] text-ft-smudge">
-          model note: value not appraised by Sotheby's
+        <div class="border-t-2 border-dashed border-ft-smudge px-4 py-3 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-ft-smudge">
+          bot note: I asked for a normal project
         </div>
       </aside>
     </div>
   </section>
 
   <section class="things-page mx-auto max-w-6xl px-6 py-12 md:py-16">
-    <article class="real-fake-callout mb-14 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] lg:grid-cols-[0.9fr_1.1fr]">
-      <div class="min-w-0 border-b-2 border-ft-ink bg-ft-ink p-6 text-ft-paper lg:border-b-0 lg:border-r-2 lg:p-8">
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">featured collection / real fake ads</p>
-        <h2 class="mt-5 break-words font-display text-4xl leading-tight md:text-5xl">
-          Real stickers for fake companies with actual fake websites.
-        </h2>
-        <p class="mt-5 font-body text-lg leading-relaxed text-ft-paper/75">
-          Current campaigns include a funeral home, a reusable consultancy, a compliance cereal box, a post-life fintech, an AI vendor with very responsible deadlines, an autonomous drone outfit with a nervous spotter, a physical-media office fighting the cloud, and a surveillance company selling offline password boxes. Stickers are $4; three lies unlock free US shipping.
+    {products.length > 0 && (
+      <div class="mb-10 flex flex-col gap-3 border-2 border-ft-ink bg-white p-4 shadow-[5px_5px_0_#1A1A1A] lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap gap-2 shrink-0" role="group" aria-label="Filter catalog by department">
+          <button
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+            class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-ink px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-paper transition-colors hover:bg-ft-shout hover:text-ft-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
+          >
+            all ({products.length})
+          </button>
+          {objectCount > 0 && (
+            <button
+              type="button"
+              data-filter="physical"
+              aria-pressed="false"
+              class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-paper px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-ink transition-colors hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
+            >
+              physical objects ({objectCount})
+            </button>
+          )}
+          {stickerCount > 0 && (
+            <button
+              type="button"
+              data-filter="sticker"
+              aria-pressed="false"
+              class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-paper px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-ink transition-colors hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
+            >
+              stickers ({stickerCount})
+            </button>
+          )}
+          {realFakeAdCount > 0 && (
+            <button
+              type="button"
+              data-filter="real-fake-ads"
+              aria-pressed="false"
+              class="ft-filter-btn shrink-0 border-2 border-ft-ink bg-ft-paper px-3 py-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-[0.12em] text-ft-ink transition-colors hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
+            >
+              real fake ads ({realFakeAdCount})
+            </button>
+          )}
+        </div>
+        <p id="ft-filter-note" class="font-mono text-xs text-ft-smudge lg:text-right">
+          Showing all {products.length} objects. The bot objected to most of them.
         </p>
       </div>
-      <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 bg-ft-splash p-6 lg:p-8">
-        <div class="grid gap-4 md:grid-cols-2">
-          {foundingBusinesses.map((business, i) => (
-            <div class:list={[
-              'min-w-0 border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A] motion-reduce:rotate-0',
-              i % 2 === 0 ? 'rotate-1.5' : '-rotate-1.5',
-            ]}>
-              <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">fake business {formatBusinessNumber(business.number)}</p>
-              <h3 class="mt-4 font-display text-3xl">{business.name}</h3>
-              <p class="mt-3 font-body text-ft-smudge">
-                “{business.tagline}” <span class="break-words font-mono text-ft-ink">{business.route}</span>
-              </p>
-            </div>
-          ))}
-        </div>
-        <div class="border-2 border-ft-ink bg-ft-paper p-4 font-body text-ft-smudge shadow-[5px_5px_0_#1A1A1A]">
-          <strong class="font-display text-xl text-ft-ink">Newly incorporated:</strong> {newBusinesses.map((b) => b.name).join(', ')} now have fake websites. The paper trail is beautiful and means nothing.
-          <div class="mt-3 flex flex-wrap gap-2 font-display text-sm text-ft-ink">
-            {newBusinesses.map((b) => (
-              <a href={b.route} class="underline decoration-2 underline-offset-4 hover:text-ft-shout">{b.shortName} site</a>
-            ))}
-          </div>
-        </div>
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a href="/things/real-fake-ads" class="inline-flex w-full items-center justify-center border-2 border-ft-ink bg-ft-shout px-5 py-3 font-display text-ft-paper shadow-[5px_5px_0_#1A1A1A] hover:bg-ft-ink sm:w-auto">
-            browse Real Fake Ads
-          </a>
-          <a href="/things/dead-people-wanted-sticker" class="inline-flex w-full items-center justify-center border-2 border-ft-ink bg-white px-5 py-3 font-display shadow-[5px_5px_0_#1A1A1A] hover:text-ft-shout sm:w-auto">
-            buy a fake ad
-          </a>
-          <a href="/wewantdeadpeople" class="inline-flex w-full items-center justify-center border-2 border-ft-ink bg-white px-5 py-3 font-display shadow-[5px_5px_0_#1A1A1A] hover:text-ft-shout sm:w-auto">
-            scan payoff example
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <div class="mb-12 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[0.85fr_1.15fr] md:items-end">
-      <div>
-        <p class="font-hand text-4xl text-ft-shout">recently permitted objects</p>
-        <h2 class="mt-2 font-display text-4xl leading-tight md:text-5xl">
-          Browse with caution and an unreasonable amount of confidence.
-        </h2>
-      </div>
-      <p class="font-body text-lg leading-relaxed text-ft-smudge">
-        Each listing is a small act of human judgment, then a machine-assisted attempt to make that judgment look like boutique inventory. If the page feels overqualified for a sticker, the system is working.
-      </p>
-    </div>
+    )}
 
     {products.length === 0 ? (
-      <div class="grid gap-8 md:grid-cols-[1fr_1fr]">
+      <div class="grid gap-8 md:grid-cols-2">
         <div class="border-2 border-ft-ink bg-white p-6 shadow-[8px_8px_0_#1A1A1A]">
           <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-smudge">catalog temporarily spiritual</p>
-          <h2 class="mt-5 font-display text-4xl leading-tight">
+          <h2 class="mt-4 font-display text-4xl leading-tight">
             No objects have been formally admitted to the boutique yet.
           </h2>
-          <p class="mt-5 font-body text-lg leading-relaxed text-ft-smudge">
-            This is not an error. It is the rare pre-commerce state: the room exists, the labels are ready, and the products are somewhere between Wilma's hands and the upload button.
+          <p class="mt-4 font-body text-lg leading-relaxed text-ft-smudge">
+            This is not an error. It is the rare pre-commerce state: the room exists, the labels are ready, and the objects are somewhere between the workbench and the camera.
           </p>
-          <a href="/about" class="mt-8 inline-flex border-2 border-ft-ink bg-ft-splash px-5 py-3 font-display shadow-[5px_5px_0_#1A1A1A] hover:text-ft-shout">
+          <a href="/about" class="mt-7 inline-flex border-2 border-ft-ink bg-ft-splash px-5 py-3 font-display shadow-[5px_5px_0_#1A1A1A] hover:text-ft-shout">
             read the wall text
           </a>
         </div>
-
-        <div class="grid gap-5">
-          <article class="border-2 border-ft-ink bg-ft-paper p-5 -rotate-1.5 shadow-[6px_6px_0_#1A1A1A] motion-reduce:rotate-0">
-            <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">Object No. 000</p>
-            <h3 class="mt-4 font-display text-2xl">absence, documented</h3>
-            <p class="mt-3 font-body text-ft-smudge">Mixed media: anticipation, database row, future sticker.</p>
-          </article>
-          <article class="border-2 border-ft-ink bg-ft-splash p-5 rotate-1.5 shadow-[6px_6px_0_#1A1A1A] motion-reduce:rotate-0">
-            <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">Bot note</p>
-            <h3 class="mt-4 font-display text-2xl">I was told there would be merchandise.</h3>
-            <p class="mt-3 font-body text-ft-ink/75">The machine is learning patience. Poorly.</p>
-          </article>
-          <article class="border-2 border-ft-ink bg-white p-5 shadow-[6px_6px_0_#1A1A1A]">
-            <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">Acquisition status</p>
-            <h3 class="mt-4 font-display text-2xl">pending human intervention</h3>
-            <p class="mt-3 font-body text-ft-smudge">Please return after someone photographs a thing and decides what to charge for the joke.</p>
-          </article>
-        </div>
       </div>
     ) : (
-      <ProductGrid products={products} jitter={true} />
+      <div id="ft-catalog-grid">
+        <ProductGrid products={products} jitter={true} />
+      </div>
     )}
+
+    <article class="real-fake-callout mt-20 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden border-2 border-ft-ink bg-white shadow-[8px_8px_0_#1A1A1A] lg:grid-cols-[0.95fr_1.05fr]">
+      <div class="min-w-0 border-b-2 border-ft-ink bg-ft-ink p-6 text-ft-paper lg:border-b-0 lg:border-r-2 lg:p-8">
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">signature collection / real fake ads</p>
+        <h2 class="mt-4 break-words font-display text-3xl leading-tight md:text-4xl">
+          Real ads &amp; artifacts for fake companies with real websites.
+        </h2>
+        <p class="mt-4 font-body text-base leading-relaxed text-ft-paper/80">
+          {fakeBusinesses.length} fictional businesses currently trading — from a blunt funeral home to an anti-cloud physical media office. Scan a sticker, visit the fake company, then explain yourself to your coworkers.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/things/real-fake-ads" class="inline-flex items-center justify-center border-2 border-ft-paper bg-ft-shout px-5 py-2.5 font-display text-sm text-ft-paper shadow-[4px_4px_0_#FFD93D] hover:bg-ft-splash hover:text-ft-ink">
+            open the fake-business archive →
+          </a>
+        </div>
+      </div>
+      <div class="bg-ft-splash p-6 lg:p-8">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-ink/75">active fictional corporations ({fakeBusinesses.length})</p>
+        <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {fakeBusinesses.map((b) => (
+            <li>
+              <a
+                href={b.route}
+                class="flex items-baseline justify-between gap-2 border-2 border-ft-ink bg-white px-3 py-2 font-body text-sm text-ft-ink shadow-[3px_3px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:text-ft-shout"
+              >
+                <span class="truncate font-display text-base">{b.name}</span>
+                <span class="shrink-0 font-mono text-[0.64rem] text-ft-smudge">{formatBusinessNumber(b.number)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
   </section>
 
   <section class="border-t-2 border-ft-ink bg-ft-ink text-ft-paper">
     <div class="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">buying note</p>
-        <p class="mt-3 font-display text-2xl">Acquisition does not imply taste.</p>
+        <p class="mt-2 font-display text-2xl">Buying one validates him. Please think carefully.</p>
       </div>
       <div>
         <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">machine note</p>
-        <p class="mt-3 font-display text-2xl">Recommendations have been replaced with vibes.</p>
+        <p class="mt-2 font-display text-2xl">400 billion parameters, employed by a sticker shop.</p>
       </div>
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">human note</p>
-        <p class="mt-3 font-display text-2xl">Everything here was made before it was optimized.</p>
+        <p class="font-mono text-xs uppercase tracking-[0.22em] text-ft-splash">shipping note</p>
+        <p class="mt-2 font-display text-2xl">Free U.S. shipping at {freeShippingDollars}. Packed by real hands.</p>
       </div>
     </div>
   </section>
-  <style is:global>
-    @media (max-width: 767px) {
-      .things-page,
-      .things-page > div,
-      .real-fake-callout {
-        width: 100%;
-        max-width: 100vw;
-        overflow-x: hidden;
+
+  <script is:inline define:vars={{ totalCount: products.length, objectCount, stickerCount, realFakeAdCount, freeShippingDollars }}>
+    (function () {
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('.ft-filter-btn'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#ft-catalog-grid [data-product-card]'));
+      var note = document.getElementById('ft-filter-note');
+      if (!buttons.length || !cards.length) return;
+
+      var messages = {
+        all: 'Showing all ' + totalCount + ' objects. The bot objected to most of them.',
+        physical: 'Showing ' + objectCount + ' physical objects. AI-modeled, 3D-printed in NH, questionable priorities.',
+        sticker: 'Showing ' + stickerCount + ' stickers. $4 each; three unlock free U.S. shipping (' + freeShippingDollars + '+).',
+        'real-fake-ads': 'Showing ' + realFakeAdCount + ' artifacts from fictional corporations. He made me build their sites too.',
+      };
+
+      function applyFilter(filter) {
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category') || '';
+          var camp = card.getAttribute('data-campaign') || '';
+          var show =
+            filter === 'all' ||
+            (filter === 'sticker' && cat === 'sticker') ||
+            (filter === 'physical' && cat !== 'sticker') ||
+            (filter === 'real-fake-ads' && camp === 'real-fake-ads');
+          card.style.display = show ? '' : 'none';
+        });
+
+        buttons.forEach(function (btn) {
+          var active = btn.getAttribute('data-filter') === filter;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('bg-ft-ink', active);
+          btn.classList.toggle('text-ft-paper', active);
+          btn.classList.toggle('bg-ft-paper', !active);
+          btn.classList.toggle('text-ft-ink', !active);
+        });
+
+        if (note && messages[filter]) {
+          note.textContent = messages[filter];
+        }
       }
 
-      .things-page * {
-        max-width: 100%;
-      }
-
-      .things-page p,
-      .things-page h1,
-      .things-page h2,
-      .things-page h3,
-      .things-page span,
-      .things-page a {
-        overflow-wrap: anywhere;
-      }
-
-      .things-page header,
-      .things-page aside,
-      .real-fake-callout,
-      .real-fake-callout > div,
-      .real-fake-callout article,
-      .real-fake-callout a {
-        width: 100%;
-        max-width: 342px !important;
-      }
-
-      .things-page .ft-marquee-track {
-        max-width: none;
-      }
-    }
-  </style>
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFilter(btn.getAttribute('data-filter') || 'all');
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

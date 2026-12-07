@@ -4,11 +4,12 @@ import BuyButton from '../../components/BuyButton.astro';
 import AddToCartButton from '../../components/cart/AddToCartButton.tsx';
 import ProductGrid from '../../components/ProductGrid.astro';
 import { sanityClient, queries, urlFor } from '../../lib/sanity';
-import { formatPrice } from '../../lib/format';
+import { formatCategory, formatPrice } from '../../lib/format';
+import { productCue } from '../../lib/mano/repertoire';
 import type { FattamanoProduct, FattamanoSettings, SanityImageLike } from '../../lib/types';
 import { breadcrumbSchema, productSchema } from '../../lib/seo';
 import { productOgImagePath } from '../../lib/ogImage';
-import { getCampaignByRoute } from '../../lib/campaigns';
+import { getCampaignByProductSlug, getCampaignByRoute } from '../../lib/campaigns';
 
 export const prerender = true;
 
@@ -24,26 +25,36 @@ export async function getStaticPaths() {
 
 const { product } = Astro.props as { product: FattamanoProduct };
 
-// Re-fetch with full details (description blocks, seo)
-const full = await sanityClient.fetch<FattamanoProduct>(queries.fattamanoProductBySlug, {
-  slug: product.slug.current,
-}).catch(() => product);
+// Re-fetch with full details (description blocks, seo) + settings + catalog for related items
+const [full, settings, allProducts] = await Promise.all([
+  sanityClient
+    .fetch<FattamanoProduct>(queries.fattamanoProductBySlug, { slug: product.slug.current })
+    .catch(() => product),
+  sanityClient.fetch<FattamanoSettings | null>(queries.fattamanoSettings).catch(() => null),
+  sanityClient.fetch<FattamanoProduct[]>(queries.allFattamanoProducts).catch(() => [] as FattamanoProduct[]),
+]);
 
-const settings = await sanityClient
-  .fetch<FattamanoSettings | null>(queries.fattamanoSettings)
-  .catch(() => null);
-const contactEmail = settings?.contactEmail || '';
+const rawEmail = settings?.contactEmail || '';
+const contactEmail = /designandotherstories\.com/i.test(rawEmail)
+  ? 'hello@fattamano.com'
+  : rawEmail || 'hello@fattamano.com';
+
 const usZone = settings?.shippingZones?.find((zone) =>
   zone.countryCodes?.some((code) => code.trim().toUpperCase() === 'US'),
 );
 const usShippingRateCents = usZone?.rateCents;
 const freeShippingThresholdCents = usZone?.freeShippingThresholdCents;
 
+const isSticker = full?.category === 'sticker';
+const categoryLabel = formatCategory(full?.category);
+
 const images: SanityImageLike[] = full?.images ?? [];
 const galleryImages = images
   .map((img, index) => ({
     full: urlFor(img)?.width(1400).url() ?? null,
-    thumb: urlFor(img)?.width(400).height(400).fit('crop').url() ?? null,
+    thumb: isSticker
+      ? urlFor(img)?.width(400).url() ?? null
+      : urlFor(img)?.width(400).height(400).fit('crop').url() ?? null,
     alt: img.alt || `${full?.title ?? 'product'} — photo ${index + 1}`,
   }))
   .filter((entry): entry is { full: string; thumb: string; alt: string } =>
@@ -51,6 +62,7 @@ const galleryImages = images
   );
 const heroUrl = galleryImages[0]?.full ?? null;
 const priceLabel = formatPrice(full?.priceCents, full?.priceDisplayOverride);
+
 function statusOverlay(status: FattamanoProduct['status']): string {
   if (status === 'sold_out') return 'sold out / already acquired';
   if (status === 'coming_soon') return 'materializing soon';
@@ -60,19 +72,30 @@ function statusOverlay(status: FattamanoProduct['status']): string {
 
 const metaTitle = full?.seo?.metaTitle || full?.title;
 const metaDescription =
-  full?.seo?.metaDescription || full?.tagline || `${full?.title} — handmade by fattamano.`;
+  full?.seo?.metaDescription || full?.tagline || `${full?.title} — small-batch made by fattamano.`;
 
 // Built alongside this page by src/pages/og/[slug].png.ts.
 const ogImagePath = productOgImagePath(product.slug.current);
-// Campaign membership comes from Sanity (fattamanoProduct.campaign) and resolves
-// through the registry. No more hardcoded slug lists.
-const campaign = full?.campaign ? getCampaignByRoute(`/${full.campaign}`) : undefined;
+// Campaign membership comes from Sanity (fattamanoProduct.campaign) or the registry productRoute.
+const campaign =
+  (full?.campaign ? getCampaignByRoute(`/${full.campaign}`) : undefined) ??
+  getCampaignByProductSlug(full.slug.current);
+
 const liveAvailable = full.status === 'available' && Boolean(full.buyUrl || (full.stock ?? 0) > 0);
 const lowStock = liveAvailable && typeof full.stock === 'number' && full.stock <= 5;
-const related = await sanityClient
-  .fetch<FattamanoProduct[]>(queries.fattamanoProductsByCategory, { category: full.category })
-  .then((products) => products.filter((candidate) => candidate._id !== full._id).slice(0, 3))
-  .catch(() => [] as FattamanoProduct[]);
+const qualifiesForFreeShipping =
+  liveAvailable &&
+  typeof freeShippingThresholdCents === 'number' &&
+  freeShippingThresholdCents > 0 &&
+  typeof full.priceCents === 'number' &&
+  full.priceCents >= freeShippingThresholdCents;
+
+// Related objects: prioritize same category first, then backfill from other catalog items so we always show a balanced 3-card row.
+const others = allProducts.filter((candidate) => candidate._id !== full._id);
+const sameCategory = others.filter((candidate) => candidate.category === full.category);
+const otherCategories = others.filter((candidate) => candidate.category !== full.category);
+const related = [...sameCategory, ...otherCategories].slice(0, 3);
+
 const jsonLd = [
   productSchema(full),
   breadcrumbSchema([
@@ -82,30 +105,38 @@ const jsonLd = [
   ]),
 ];
 ---
-<BaseLayout title={metaTitle} description={metaDescription} ogImagePath={ogImagePath} jsonLd={jsonLd}>
+<BaseLayout mano={productCue(full.slug.current, full.category)} title={metaTitle} description={metaDescription} ogImagePath={ogImagePath} jsonLd={jsonLd}>
   <article class="max-w-6xl mx-auto px-6 py-12">
     <nav aria-label="Breadcrumb" class="mb-8 font-mono text-xs tracking-wide text-ft-smudge">
       <a href="/" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">~</a>
       <span aria-hidden="true"> / </span>
       <a href="/things" class="hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout">things</a>
       <span aria-hidden="true"> / </span>
-      <span>{full.category}</span>
+      <span>{categoryLabel}</span>
       <span aria-hidden="true"> / </span>
       <span class="text-ft-ink" aria-current="page">{full.slug.current}</span>
     </nav>
 
-    <div class="grid md:grid-cols-2 gap-10">
+    <div class="grid md:grid-cols-2 gap-10 items-start">
       <div>
         {heroUrl && (
-          <img
-            id="product-hero-image"
-            src={heroUrl}
-            alt={galleryImages[0]?.alt || full.title}
-            class="w-full border-2 border-ft-ink"
-          />
+          <div class:list={[
+            'border-2 border-ft-ink shadow-[6px_6px_0_#1A1A1A] overflow-hidden',
+            isSticker ? 'bg-white p-6 flex items-center justify-center' : 'bg-ft-paper',
+          ]}>
+            <img
+              id="product-hero-image"
+              src={heroUrl}
+              alt={galleryImages[0]?.alt || full.title}
+              class:list={[
+                'w-full',
+                isSticker ? 'max-h-[480px] object-contain' : 'object-cover',
+              ]}
+            />
+          </div>
         )}
         {galleryImages.length > 1 && (
-          <div class="grid grid-cols-4 gap-3 mt-3" data-product-gallery>
+          <div class="grid grid-cols-4 gap-3 mt-4" data-product-gallery>
             {galleryImages.map((entry, index) => (
               <button
                 type="button"
@@ -115,14 +146,17 @@ const jsonLd = [
                 aria-label={`Show photo ${index + 1}: ${entry.alt}`}
                 aria-pressed={index === 0 ? 'true' : 'false'}
                 class:list={[
-                  'border-2 p-0 transition-colors hover:border-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout',
-                  index === 0 ? 'border-ft-shout' : 'border-ft-ink',
+                  'border-2 bg-white p-0 overflow-hidden transition-colors hover:border-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout',
+                  index === 0 ? 'border-ft-shout shadow-[3px_3px_0_#FF3D2E]' : 'border-ft-ink',
                 ]}
               >
                 <img
                   src={entry.thumb}
                   alt=""
-                  class="block w-full aspect-square object-cover"
+                  class:list={[
+                    'block w-full aspect-square',
+                    isSticker ? 'object-contain p-1.5 bg-[#f4f1e8]' : 'object-cover',
+                  ]}
                   loading="lazy"
                 />
               </button>
@@ -143,6 +177,7 @@ const jsonLd = [
                 const active = other === thumb;
                 other.setAttribute('aria-pressed', active ? 'true' : 'false');
                 other.classList.toggle('border-ft-shout', active);
+                other.classList.toggle('shadow-[3px_3px_0_#FF3D2E]', active);
                 other.classList.toggle('border-ft-ink', !active);
               }
             });
@@ -151,25 +186,34 @@ const jsonLd = [
       </div>
 
       <div class="flex flex-col">
-        <p class="font-body uppercase tracking-wide text-sm text-ft-smudge">{full.category}</p>
-        <h1 class="font-display text-big mt-2">{full.title}</h1>
+        <p class="font-mono uppercase tracking-[0.2em] text-xs text-ft-smudge">{categoryLabel}</p>
+        <h1 class="font-display text-big mt-2 leading-tight">{full.title}</h1>
         {full.tagline && (
-          <p class="font-hand text-2xl text-ft-ink mt-3">{full.tagline}</p>
+          <p class="font-hand text-3xl text-ft-ink mt-3 leading-snug">{full.tagline}</p>
         )}
         {priceLabel && (
-          <p class="font-display text-3xl text-ft-shout mt-6">{priceLabel}</p>
+          <p class="font-display text-3xl text-ft-shout mt-5">{priceLabel}</p>
         )}
         <div class="mt-4 flex flex-wrap gap-2 font-mono text-xs uppercase tracking-[0.14em]">
           <span class:list={[
-            'border-2 border-ft-ink px-3 py-1',
+            'border-2 border-ft-ink px-3 py-1 font-bold',
             liveAvailable ? 'bg-ft-splash text-ft-ink' : 'bg-ft-ink text-ft-paper',
           ]}>
             {liveAvailable ? 'in stock / ready to acquire' : statusOverlay(full.status)}
           </span>
-          {lowStock && <span class="border-2 border-ft-ink bg-white px-3 py-1 text-ft-shout">only {full.stock} left</span>}
+          {lowStock && (
+            <span class="border-2 border-ft-ink bg-white px-3 py-1 font-bold text-ft-shout">
+              only {full.stock} left
+            </span>
+          )}
+          {qualifiesForFreeShipping && (
+            <span class="border-2 border-ft-ink bg-ft-paper px-3 py-1 font-bold text-ft-olive">
+              ships free in the U.S.
+            </span>
+          )}
         </div>
 
-        <div class="mt-8">
+        <div class="mt-7">
           {full.buyUrl ? (
             <BuyButton
               status={full.status}
@@ -194,35 +238,56 @@ const jsonLd = [
         </div>
 
         {liveAvailable && !full.buyUrl && (
-          <div class="mt-5 grid gap-3 border-2 border-ft-ink bg-white p-5 font-body text-sm text-ft-smudge shadow-[5px_5px_0_#1A1A1A] sm:grid-cols-3">
-            <p><strong class="block font-display text-base text-ft-ink">secure payment</strong>Stripe Embedded Checkout; card details never touch this site.</p>
-            <p><strong class="block font-display text-base text-ft-ink">packed by a human</strong>Small-batch stock, packed and shipped by Wilma.</p>
+          <div class="mt-6 grid gap-4 border-2 border-ft-ink bg-white p-5 font-body text-sm text-ft-smudge shadow-[5px_5px_0_#1A1A1A] sm:grid-cols-3">
             <p>
-              <strong class="block font-display text-base text-ft-ink">shipping without drama</strong>
-              {typeof usShippingRateCents === 'number' ? `$${(usShippingRateCents / 100).toFixed(2)} U.S. shipping` : 'Shipping calculated at checkout'}
-              {typeof freeShippingThresholdCents === 'number' ? `; free at $${(freeShippingThresholdCents / 100).toFixed(2)}.` : '.'}
+              <strong class="block font-display text-base text-ft-ink">secure payment</strong>
+              Stripe checkout; card details never touch this site.
+            </p>
+            <p>
+              <strong class="block font-display text-base text-ft-ink">human-in-the-loop</strong>
+              AI-assisted design, small-batch made, packed by real hands in NH.
+            </p>
+            <p>
+              <strong class="block font-display text-base text-ft-ink">
+                {qualifiesForFreeShipping ? 'free U.S. shipping' : 'shipping without drama'}
+              </strong>
+              {qualifiesForFreeShipping && typeof freeShippingThresholdCents === 'number'
+                ? `Already clears the $${(freeShippingThresholdCents / 100).toFixed(0)} U.S. free-shipping bar.`
+                : typeof usShippingRateCents === 'number'
+                  ? `$${(usShippingRateCents / 100).toFixed(2)} U.S. shipping${
+                      typeof freeShippingThresholdCents === 'number'
+                        ? `; free at $${(freeShippingThresholdCents / 100).toFixed(2)}.`
+                        : '.'
+                    }`
+                  : 'Shipping calculated at checkout.'}
             </p>
           </div>
         )}
 
         {campaign && (
           <div class="mt-6 border-2 border-ft-ink bg-ft-splash p-5 shadow-[6px_6px_0_#1A1A1A]">
-            <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-smudge">Real Fake Ads acquisition note</p>
-            <p class="mt-3 font-display text-2xl leading-tight">
-              {full.category === 'sticker' ? 'Sticker available. Company unavailable.' : 'Evidence available. Company unavailable.'}
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-ink/75">Real Fake Ads provenance</p>
+            <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">
+              {isSticker ? 'Sticker available. Company unavailable.' : 'Artifact available. Company unavailable.'}
             </p>
-            <p class="mt-2 font-body text-ft-smudge">
-              This object advertises {campaign.name}, a business that does not exist. Put it on a laptop and become difficult to explain. Buy three $4 stickers to unlock free US shipping.
+            <p class="mt-2 font-body text-sm leading-relaxed text-ft-ink/85">
+              {isSticker
+                ? `This sticker advertises ${campaign.name}, a business that does not exist. Stick it on a laptop and become difficult to explain. Three $4 stickers unlock free U.S. shipping.`
+                : `This object is the real-world flagship of ${campaign.name}, a fictional institution from our Real Fake Ads archive. The department is imaginary; the object is very real.`}
             </p>
-            <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-              <a href={campaign.route} class="inline-flex font-display text-ft-shout underline decoration-2 underline-offset-4 hover:text-ft-ink">Visit {campaign.shortName} HQ (fake) →</a>
-              <a href="/things/real-fake-ads" class="inline-flex font-display text-ft-shout underline decoration-2 underline-offset-4 hover:text-ft-ink">Fake-business archive →</a>
+            <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <a href={campaign.route} class="inline-flex font-display text-ft-shout underline decoration-2 underline-offset-4 hover:text-ft-ink">
+                Visit {campaign.shortName} HQ (fake) →
+              </a>
+              <a href="/things/real-fake-ads" class="inline-flex font-display text-ft-ink underline decoration-2 underline-offset-4 hover:text-ft-shout">
+                Fake-business archive →
+              </a>
             </div>
           </div>
         )}
 
         {full.description && (
-          <div class="prose mt-10 font-body text-ft-ink max-w-none">
+          <div class="prose mt-8 font-body text-ft-ink max-w-none leading-relaxed">
             {full.description.map((block) => (
               block._type === 'block' && (
                 <p>{block.children?.map((c) => c.text).join('')}</p>
@@ -237,11 +302,13 @@ const jsonLd = [
   {related.length > 0 && (
     <section class="border-t-2 border-ft-ink bg-ft-paper">
       <div class="mx-auto max-w-6xl px-6 py-14">
-        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">continue making questionable decisions</p>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-smudge">continue encouraging him</p>
         <div class="mb-8 mt-2 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <h2 class="font-display text-4xl">Related objects</h2>
-          {typeof freeShippingThresholdCents === 'number' && (
-            <p class="font-body text-sm text-ft-smudge">Build a {`$${(freeShippingThresholdCents / 100).toFixed(2)}`} cart for free U.S. shipping.</p>
+          <h2 class="font-display text-4xl">More from the catalog</h2>
+          {typeof freeShippingThresholdCents === 'number' && !qualifiesForFreeShipping && (
+            <p class="font-body text-sm text-ft-smudge">
+              Build a {`$${(freeShippingThresholdCents / 100).toFixed(2)}`} cart for free U.S. shipping.
+            </p>
           )}
         </div>
         <ProductGrid products={related} />

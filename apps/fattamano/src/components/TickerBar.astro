@@ -1,0 +1,36 @@
+---
+interface Props {
+  items: string[];
+  tone?: 'yellow' | 'ink';
+}
+
+const { items, tone = 'yellow' } = Astro.props;
+const toneClasses =
+  tone === 'ink'
+    ? 'bg-ft-ink text-ft-paper'
+    : 'bg-ft-splash text-ft-ink';
+---
+<div
+  class:list={[
+    'overflow-hidden border-b-2 border-ft-ink py-2 font-mono text-xs uppercase tracking-[0.2em]',
+    toneClasses,
+  ]}
+  aria-hidden="true"
+>
+  <div class="ft-marquee-track whitespace-nowrap">
+    <div class="flex shrink-0 items-center">
+      {items.map((item) => (
+        <span class="px-5">
+          {item} <span class="ml-5 opacity-60">✦</span>
+        </span>
+      ))}
+    </div>
+    <div class="flex shrink-0 items-center">
+      {items.map((item) => (
+        <span class="px-5">
+          {item} <span class="ml-5 opacity-60">✦</span>
+        </span>
+      ))}
+    </div>
+  </div>
+</div>

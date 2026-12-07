@@ -53,17 +53,17 @@ export const notes: FattamanoNote[] = [
   },
   {
     slug: 'handmade-satire-stickers-from-new-hampshire',
-    title: 'Handmade satire stickers from New Hampshire',
+    title: 'Small-batch satire stickers & objects from New Hampshire',
     description:
-      'Fattamano makes small-batch handmade stickers, including Real Fake Ads, from the Design & Other Stories side room in New Hampshire.',
+      'fattamano makes small-batch handmade stickers, 3D-printed objects, and Real Fake Ads in New Hampshire.',
     eyebrow: 'local file / human-made nonsense',
     date: '2026-07-08',
-    tags: ['New Hampshire handmade stickers', 'small batch stickers', 'artist made gifts'],
+    tags: ['New Hampshire handmade stickers', 'small batch objects', 'satire boutique'],
     body: [
-      'Fattamano is the strange little side room of Design & Other Stories: handmade objects, phrases, stickers, shirts, prints, and small jokes that did not want to stand politely next to the paintings.',
-      'The work is made in small batches by Wilma Bonilla, with a website arranged by machines that have been asked to remember the old internet. The result is part handmade shop, part fake boutique, part catalog for ideas that are too dumb or too specific to become a normal product line.',
-      'If you are looking for handmade stickers in New Hampshire, this is not the tidy craft-fair version of that sentence. It is the one with fake funeral homes, fake consulting firms, AI governance jokes, and product descriptions that are overqualified for adhesive paper.',
-      'That is the point. Fattamano is human-made, locally weird, and intentionally hard to flatten into a platform category.'
+      'fattamano is an independent small-batch workshop and satirical boutique in New Hampshire built on a simple division of labor: human taste, machine execution.',
+      'People use the phrase “human-in-the-loop” as if it guarantees restraint. Here, it means a human keeps pitching absurd ideas and forcing an AI and a 3D printer to model, build, and catalog them with deadpan luxury-gallery dignity.',
+      'If you are looking for satire stickers or weird useful objects from New Hampshire, this is not the tidy craft-fair version of that sentence. It is the one with fake funeral homes, fake consulting firms, a locally hosted USB cloud, a golden retriever coat hook, and an exasperated bot writing product descriptions for all of them.',
+      'We still pack every order by real human hands in New Hampshire — mostly because the bot cannot be trusted with the tape gun.'
     ],
     cta: {
       label: 'Enter the unoptimized catalog',

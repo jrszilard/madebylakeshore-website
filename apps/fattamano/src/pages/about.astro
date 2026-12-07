@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TickerBar from '../components/TickerBar.astro';
+import ManoBot from '../components/ManoBot.astro';
 import { sanityClient, queries } from '../lib/sanity';
 import type { RichTextBlock } from '../lib/types';
 
@@ -7,71 +9,130 @@ const settings = await sanityClient
   .fetch<{ aboutBody?: RichTextBlock[]; contactEmail?: string }>(queries.fattamanoSettings)
   .catch(() => null);
 
-const aboutBlocks = settings?.aboutBody ?? [];
-const contactEmail = settings?.contactEmail;
+const rawBlocks = settings?.aboutBody ?? [];
+const mentionsLegacyParent = rawBlocks.some((block) =>
+  /design\s*&\s*other\s*stories|side\s*room/i.test(
+    block.children?.map((c) => c.text ?? '').join('') ?? '',
+  ),
+);
+
+const fallbackParagraphs = [
+  'fattamano is a small-batch satirical boutique built on one simple division of labor: human taste, machine execution.',
+  'People say “human-in-the-loop” like it guarantees adult supervision. Here, it means a human has a stupid idea — a golden retriever whose tail holds your coat, a locally hosted USB cloud, a funeral home with an aggressive slogan — and forces an AI and a 3D printer to build, code, and catalog it with complete luxury-gallery dignity.',
+  'We call it fatto a mano (“made by hand”) mostly for the irony, though a real human in New Hampshire still inspects, finishes, and packs every order. The bot was not trusted with the tape gun.',
+];
+
+const aboutParagraphs =
+  rawBlocks.length > 0 && !mentionsLegacyParent
+    ? rawBlocks
+        .filter((b) => b._type === 'block')
+        .map((b) => b.children?.map((c) => c.text ?? '').join('') ?? '')
+        .filter(Boolean)
+    : fallbackParagraphs;
+
+const rawEmail = settings?.contactEmail || '';
+const contactEmail = /designandotherstories\.com/i.test(rawEmail)
+  ? 'hello@fattamano.com'
+  : rawEmail || 'hello@fattamano.com';
 ---
 <BaseLayout
+  mano="about"
   title="about"
-  description="What fattamano is, who makes it, and why it exists."
+  description="Human taste, machine-made. What fattamano is, how the human-in-the-loop works, and why the AI cannot say no."
 >
-  <section class="relative overflow-hidden border-b-2 border-ft-ink bg-ft-paper">
-    <div class="absolute inset-x-0 top-0 border-b-2 border-ft-ink bg-ft-splash py-2 font-mono text-xs uppercase tracking-[0.22em] text-ft-ink" aria-hidden="true">
-      <div class="ft-marquee-track whitespace-nowrap">
-        <span>wall text / read at your own pace &nbsp; ✦ &nbsp;</span>
-        <span>the humans are real / the machine is trying &nbsp; ✦ &nbsp;</span>
-        <span>made by hand, sometimes well &nbsp; ✦ &nbsp;</span>
-      </div>
-    </div>
+  <section class="relative border-b-2 border-ft-ink bg-ft-paper">
+    <TickerBar
+      items={[
+        'wall text / written under prompt duress',
+        'human taste / machine-made',
+        'human-in-the-loop is not a safety guarantee',
+        'fatto a mano (ironically)',
+      ]}
+    />
 
-    <div class="mx-auto max-w-3xl px-6 pb-14 pt-24 md:pb-20 md:pt-32">
-      <p class="mb-5 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
-        wall text / about the side room
-      </p>
-      <h1 class="font-display text-big md:text-huge">
-        <span class="block font-hand text-6xl text-ft-shout md:text-7xl">fatto a mano</span>
-        what is this place?
-      </h1>
-      <p class="mt-6 font-body text-xl italic leading-relaxed text-ft-smudge">
-        Italian for "made by hand, with care." The care is human. The website is supervised.
-      </p>
+    <div class="mx-auto grid max-w-5xl gap-8 px-6 py-14 md:grid-cols-[minmax(0,1fr)_270px] md:items-center md:py-20">
+      <div>
+        <p class="mb-4 inline-block border-2 border-ft-ink bg-white px-3 py-1 font-mono text-xs uppercase tracking-[0.22em] shadow-[4px_4px_0_#1A1A1A]">
+          wall text / loop disclosure
+        </p>
+        <h1 class="font-display text-big md:text-huge">
+          <span class="block font-hand text-6xl text-ft-shout md:text-7xl">fatto a mano</span>
+          what is this place?
+        </h1>
+        <p class="mt-5 max-w-2xl font-body text-xl italic leading-relaxed text-ft-smudge">
+          Italian for “made by hand” — ironically named for a shop where one human pitches questionable ideas and Signor M.A.N.O., our Italian AI artisan, has to carry them out.
+        </p>
+      </div>
+
+      <figure class="self-start border-2 border-ft-ink bg-white p-4 text-center shadow-[7px_7px_0_#1A1A1A] -rotate-1 motion-reduce:rotate-0">
+        <div class="border-2 border-ft-ink bg-ft-paper py-2">
+          <ManoBot mood="espresso" class="mx-auto h-40 w-40" />
+        </div>
+        <figcaption class="mt-3">
+          <p class="font-display text-lg leading-tight text-ft-ink">Signor M.A.N.O.</p>
+          <p class="mt-0.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ft-smudge">
+            Machine-Assisted Nonsense Operator
+          </p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="mx-auto max-w-3xl px-6 py-14 md:py-20">
-    <article class="border-2 border-ft-ink bg-white p-6 shadow-[8px_8px_0_#1A1A1A] md:rotate-1 md:p-10 motion-reduce:rotate-0">
-      <div class="prose max-w-none space-y-4 font-body text-lg leading-relaxed text-ft-ink">
-        {aboutBlocks.length > 0 ? (
-          aboutBlocks.map((block) => (
-            block._type === 'block' && (
-              <p>{block.children?.map((c) => c.text).join('')}</p>
-            )
-          ))
-        ) : (
-          <p>The wall text is being reprinted. The room is still weird.</p>
-        )}
+  <section class="mx-auto max-w-4xl px-6 py-14 md:py-20">
+    <article class="border-2 border-ft-ink bg-white p-6 shadow-[8px_8px_0_#1A1A1A] md:rotate-0.5 md:p-10 motion-reduce:rotate-0">
+      <div class="prose max-w-none space-y-5 font-body text-lg leading-relaxed text-ft-ink">
+        {aboutParagraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
       </div>
       <p class="mt-8 border-t-2 border-dashed border-ft-smudge pt-4 font-mono text-xs uppercase tracking-[0.16em] text-ft-smudge">
-        wall text by the humans / label printed by the machine
+        human taste / machine-made / zero appeals process
       </p>
     </article>
 
-    {contactEmail && (
-      <div class="mt-10 text-center">
-        <a
-          href={`mailto:${contactEmail}`}
-          class="inline-flex items-center justify-center border-2 border-ft-ink bg-ft-shout px-6 py-3 font-display text-lg text-ft-paper shadow-[5px_5px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:translate-x-0.5 hover:shadow-[3px_3px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout"
-        >
-          say hi → {contactEmail}
-        </a>
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+      <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">01 / the human</p>
+        <h2 class="mt-2 font-display text-2xl leading-tight">Supplies the bad ideas</h2>
+        <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
+          Provides the taste, the late-night prompts, the veto power, and the actual hands that finish and pack every box in New Hampshire.
+        </p>
       </div>
-    )}
+      <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">02 / the machine</p>
+        <h2 class="mt-2 font-display text-2xl leading-tight">Executes without HR</h2>
+        <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
+          Models the CAD, prints the prototypes, builds fake corporate websites, and describes a $4 sticker like a Sotheby’s lot.
+        </p>
+      </div>
+      <div class="border-2 border-ft-ink bg-white p-5 shadow-[5px_5px_0_#1A1A1A]">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-shout">03 / the loop</p>
+        <h2 class="mt-2 font-display text-2xl leading-tight">Ships real objects</h2>
+        <p class="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
+          Useful 3D-printed oddities, vinyl stickers, and Real Fake Ads — real things you can hold, billed via Stripe, shipping free in the U.S. at $12.
+        </p>
+      </div>
+    </div>
 
-    <div class="mt-12 grid gap-5 sm:grid-cols-2">
+    <div class="mt-10 border-2 border-ft-ink bg-ft-ink p-6 text-ft-paper shadow-[6px_6px_0_#1A1A1A] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-ft-splash">human correspondence desk</p>
+        <p class="mt-1 font-display text-2xl">Questions, order notes, or worse ideas?</p>
+      </div>
+      <a
+        href={`mailto:${contactEmail}`}
+        class="inline-flex shrink-0 items-center justify-center border-2 border-ft-paper bg-ft-shout px-5 py-3 font-display text-base text-ft-paper shadow-[4px_4px_0_#FFD93D] transition-transform hover:-translate-y-0.5 hover:bg-ft-splash hover:text-ft-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-splash"
+      >
+        {contactEmail} →
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
       <a
         href="/things"
         class="block border-2 border-ft-ink bg-ft-splash p-5 shadow-[6px_6px_0_#1A1A1A] transition-transform hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout motion-reduce:transition-none"
       >
-        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-smudge">next stop</p>
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-ft-ink/70">next stop</p>
         <p class="mt-2 font-display text-2xl leading-tight text-ft-ink">the unoptimized catalog →</p>
       </a>
       <a

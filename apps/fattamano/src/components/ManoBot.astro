@@ -1,0 +1,12 @@
+---
+import ManoSvg, { type ManoMood } from './ManoSvg.tsx';
+
+interface Props {
+  mood?: ManoMood;
+  class?: string;
+  label?: string;
+}
+
+const { mood = 'exasperated', class: className = 'w-44 h-44', label } = Astro.props;
+---
+<ManoSvg mood={mood} className={className} label={label} />

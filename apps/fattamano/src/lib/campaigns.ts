@@ -196,6 +196,10 @@ export function getCampaignByRoute(route: string): FakeBusiness | undefined {
   return fakeBusinesses.find((c) => c.route === route);
 }
 
+export function getCampaignByProductSlug(slug: string): FakeBusiness | undefined {
+  return fakeBusinesses.find((c) => c.productRoute === `/things/${slug}`);
+}
+
 /** Campaigns that currently have a real product for sale. */
 export function campaignsWithProducts(): FakeBusiness[] {
   return fakeBusinesses.filter((c) => Boolean(c.productRoute));

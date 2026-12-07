@@ -26,15 +26,50 @@
 
 @layer utilities {
   .ft-marquee-track {
-    display: inline-block;
-    min-width: 200%;
-    animation: ft-marquee 26s linear infinite;
+    display: flex;
+    width: max-content;
+    animation: ft-marquee 30s linear infinite;
+  }
+
+  .ft-marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  .ft-steam {
+    animation: ft-steam-rise 2.8s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  .ft-antenna-led {
+    animation: ft-led-pulse 3.2s ease-in-out infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ft-marquee-track {
+    .ft-marquee-track,
+    .ft-steam,
+    .ft-antenna-led {
       animation: none;
     }
+  }
+}
+
+@keyframes ft-steam-rise {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes ft-led-pulse {
+  0%, 86%, 100% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.45;
   }
 }
 

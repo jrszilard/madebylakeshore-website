@@ -5,7 +5,7 @@ import type { FattamanoProduct, SanityImageLike } from './types';
 export const SITE_URL = 'https://fattamano.com';
 export const SITE_NAME = 'fattamano';
 export const DEFAULT_DESCRIPTION =
-  'Handmade stickers, shirts, prints, and fake-company artifacts by Wilma of Lakeshore Studios.';
+  'Human taste, machine-made. A satirical boutique for questionable small-batch 3D-printed objects, stickers, and fake-company artifacts.';
 
 export function absoluteUrl(path = '/') {
   return new URL(path, SITE_URL).toString();
@@ -28,11 +28,6 @@ export function organizationSchema() {
     brand: {
       '@type': 'Brand',
       name: SITE_NAME,
-    },
-    parentOrganization: {
-      '@type': 'Organization',
-      name: 'Design & Other Stories',
-      url: 'https://designandotherstories.com',
     },
   };
 }
@@ -104,8 +99,9 @@ export function articleSchema({
     datePublished,
     dateModified,
     author: {
-      '@type': 'Person',
-      name: 'Wilma Bonilla',
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: absoluteUrl('/'),
     },
     publisher: { '@id': absoluteUrl('/#organization') },
     mainEntityOfPage: absoluteUrl(path),
@@ -156,7 +152,7 @@ export function productSchema(product: FattamanoProduct) {
       {
         '@type': 'PropertyValue',
         name: 'Made by',
-        value: 'Handmade by Wilma Bonilla',
+        value: 'Small-batch made by fattamano',
       },
     ],
   };

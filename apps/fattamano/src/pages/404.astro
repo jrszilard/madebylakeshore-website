@@ -5,9 +5,10 @@
 export const prerender = false;
 
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ManoBot from '../components/ManoBot.astro';
 import { fetchSettings } from '../lib/sanity';
 import type { RichTextBlock } from '../lib/types';
-import { fakeBusinessOfTheDay } from '../lib/campaigns';
+import { fakeBusinesses, fakeBusinessOfTheDay } from '../lib/campaigns';
 
 // The layout asks for the same settings: one read serves both, and every other 404 in the next minute.
 const settings = await fetchSettings<{ notFoundCopy?: RichTextBlock[] } | null>().catch(() => null);
@@ -15,12 +16,13 @@ const settings = await fetchSettings<{ notFoundCopy?: RichTextBlock[] } | null>(
 const blocks = settings?.notFoundCopy ?? [];
 const lostBusiness = fakeBusinessOfTheDay();
 ---
-<BaseLayout title="lost" description="page not found">
-  <section class="max-w-3xl mx-auto px-6 py-24 text-center md:py-32">
+<BaseLayout mano="lost" title="lost" description="page not found">
+  <section class="max-w-3xl mx-auto px-6 py-16 text-center md:py-24">
+    <ManoBot mood="lost" class="mx-auto mb-2 h-40 w-40" />
     <h1 class="font-display text-huge">
       <span class="text-ft-shout">404</span>
     </h1>
-    <p class="font-hand text-3xl mt-4">you came here on purpose?</p>
+    <p class="font-hand text-3xl mt-2">mamma mia — you came here on purpose?</p>
 
     <div class="mt-10 font-body text-ft-smudge space-y-3">
       {blocks.length > 0
@@ -32,7 +34,7 @@ const lostBusiness = fakeBusinessOfTheDay();
         : (
           <>
             <p>This page doesn't exist. Probably never did.</p>
-            <p>The machine checked twice and is now pretending it wasn't worried.</p>
+            <p>The human didn’t prompt it, so the bot didn’t build it.</p>
           </>
         )
       }
@@ -54,8 +56,8 @@ const lostBusiness = fakeBusinessOfTheDay();
       <a href={lostBusiness.route} class="mt-4 inline-flex border-2 border-ft-ink bg-white px-5 py-3 font-display shadow-[5px_5px_0_#1A1A1A] hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout">
         {lostBusiness.name} →
       </a>
-      <p class="mt-3 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-smudge">
-        fictional business {lostBusiness.number} of {8} / still somehow employable
+      <p class="mt-3 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ft-ink/75">
+        fictional business {lostBusiness.number} of {fakeBusinesses.length} / still somehow employable
       </p>
     </div>
   </section>

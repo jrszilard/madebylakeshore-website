@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../../lib/cart/useCart';
 import { cartThumb } from '../../lib/cart/cartImage';
+import { reportCartVisibility } from '../../lib/cart/visibility';
+import ManoSvg from '../ManoSvg';
 
 function money(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -15,6 +17,8 @@ export default function CartDrawer({
   const [open, setOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const empty = useRef(true);
+  empty.current = items.length === 0;
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -24,6 +28,7 @@ export default function CartDrawer({
 
   useEffect(() => {
     if (!open) return;
+    reportCartVisibility({ open: true });
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -53,6 +58,7 @@ export default function CartDrawer({
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
+      reportCartVisibility({ open: false, empty: empty.current });
     };
   }, [open]);
 
@@ -71,16 +77,18 @@ export default function CartDrawer({
         </div>
 
         {items.length === 0 ? (
-          <div className="border-2 border-dashed border-ft-smudge bg-white p-5">
-            <p className="font-display text-xl text-ft-ink">nothing in here yet.</p>
+          <div className="border-2 border-dashed border-ft-smudge bg-white p-5 text-center">
+            <ManoSvg mood="exasperated" className="mx-auto mb-2 h-28 w-28" />
+            <p className="font-display text-xl text-ft-ink">niente in here yet.</p>
             <p className="mt-2 font-body text-sm leading-relaxed text-ft-smudge">
-              the objects are disappointed, but they are being professional about it.
+              Signor M.A.N.O. built this entire cart drawer for nothing, which honestly tracks.
             </p>
             <a
               href="/things"
+              onClick={() => setOpen(false)}
               className="mt-4 inline-flex border-2 border-ft-ink bg-ft-splash px-4 py-2 font-display shadow-[4px_4px_0_#1A1A1A] hover:text-ft-shout focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ft-shout"
             >
-              browse things →
+              browse the catalog →
             </a>
           </div>
         ) : (
@@ -96,47 +104,85 @@ export default function CartDrawer({
                       <div aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center border border-ft-ink bg-ft-paper font-mono text-lg text-ft-smudge">▧</div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="font-body text-ft-ink leading-snug">{i.title}</p>
-                      <p className="font-body text-sm text-ft-smudge">{money(i.priceCents)} each</p>
+                      <a href={`/things/${i.slug}`} className="font-display text-base text-ft-ink leading-snug hover:text-ft-shout">
+                        {i.title}
+                      </a>
+                      <p className="font-mono text-xs text-ft-smudge mt-0.5">{money(i.priceCents)} each</p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <input
-                        type="number"
-                        min={0}
-                        max={50}
-                        value={i.qty}
-                        onChange={(e) => dispatch({ type: 'setQty', productId: i.productId, qty: parseInt(e.target.value || '0', 10) })}
-                        className="w-14 border border-ft-ink px-2 py-1 font-body"
-                        aria-label={`Quantity for ${i.title}`}
-                      />
-                      <button onClick={() => dispatch({ type: 'remove', productId: i.productId })} aria-label={`Remove ${i.title}`} className="text-ft-smudge underline underline-offset-2 hover:text-ft-shout">remove</button>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <div className="inline-flex items-center border-2 border-ft-ink bg-ft-paper">
+                        <button
+                          type="button"
+                          onClick={() => dispatch({ type: 'setQty', productId: i.productId, qty: Math.max(0, i.qty - 1) })}
+                          aria-label={`Decrease quantity for ${i.title}`}
+                          className="px-2 py-0.5 font-mono text-sm font-bold hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout"
+                        >
+                          −
+                        </button>
+                        <span className="min-w-[1.75rem] border-x border-ft-ink px-1.5 text-center font-mono text-xs font-bold tabular-nums" aria-live="polite">
+                          {i.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => dispatch({ type: 'setQty', productId: i.productId, qty: Math.min(50, i.qty + 1) })}
+                          aria-label={`Increase quantity for ${i.title}`}
+                          className="px-2 py-0.5 font-mono text-sm font-bold hover:bg-ft-splash focus-visible:outline focus-visible:outline-2 focus-visible:outline-ft-shout"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => dispatch({ type: 'remove', productId: i.productId })}
+                        aria-label={`Remove ${i.title}`}
+                        className="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-ft-smudge underline underline-offset-2 hover:text-ft-shout"
+                      >
+                        remove
+                      </button>
                     </div>
                   </li>
                 );
               })}
             </ul>
             <div className="mt-8 border-t-2 border-ft-ink pt-4">
-              <p className="flex justify-between font-display text-lg">
-                <span>subtotal</span><span>{money(subtotalCents)}</span>
-              </p>
-              {typeof freeShippingThresholdCents === 'number' && freeShippingThresholdCents > 0 ? (
-                subtotalCents >= freeShippingThresholdCents ? (
-                  <p className="font-body text-sm text-ft-ink mt-1">
-                    you've got free u.s. shipping — international calculated at checkout
-                  </p>
-                ) : (
-                  <p className="font-body text-sm text-ft-smudge mt-1">
-                    add {money(freeShippingThresholdCents - subtotalCents)} more for free u.s. shipping
-                  </p>
-                )
-              ) : (
-                <p className="font-body text-sm text-ft-smudge mt-1">shipping calculated at checkout</p>
+              {typeof freeShippingThresholdCents === 'number' && freeShippingThresholdCents > 0 && (
+                <div className="mb-4 border-2 border-ft-ink bg-white p-3">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[0.68rem] uppercase tracking-[0.12em]">
+                    {subtotalCents >= freeShippingThresholdCents ? (
+                      <span className="font-bold text-ft-olive">free U.S. shipping unlocked ✓</span>
+                    ) : (
+                      <span className="text-ft-ink">
+                        add <strong>{money(freeShippingThresholdCents - subtotalCents)}</strong> for free U.S. shipping
+                      </span>
+                    )}
+                    <span className="tabular-nums text-ft-smudge">
+                      {Math.min(100, Math.round((subtotalCents / freeShippingThresholdCents) * 100))}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 w-full border border-ft-ink bg-ft-paper overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        subtotalCents >= freeShippingThresholdCents ? 'bg-ft-olive' : 'bg-ft-shout'
+                      }`}
+                      style={{ width: `${Math.min(100, Math.round((subtotalCents / freeShippingThresholdCents) * 100))}%` }}
+                    />
+                  </div>
+                </div>
               )}
+
+              <p className="flex justify-between font-display text-xl">
+                <span>subtotal</span><span className="tabular-nums">{money(subtotalCents)}</span>
+              </p>
+              <p className="font-body text-xs text-ft-smudge mt-1">
+                {typeof freeShippingThresholdCents === 'number' && freeShippingThresholdCents > 0 && subtotalCents >= freeShippingThresholdCents
+                  ? 'U.S. shipping is on us; international calculated at checkout.'
+                  : 'Shipping calculated at checkout.'}
+              </p>
               <div className="mt-4 border border-dashed border-ft-smudge bg-white p-3 font-body text-xs leading-relaxed text-ft-smudge">
-                Secure Stripe checkout. Card details never touch fattamano. Every order is packed by a real human.
+                Secure Stripe checkout. AI helped build the store, but a real human in New Hampshire packs your box.
               </div>
               <a href="/checkout" className="mt-4 block border-2 border-ft-ink bg-ft-shout text-center text-ft-paper font-display px-6 py-3 text-lg shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout">
-                secure checkout →
+                proceed to checkout →
               </a>
             </div>
           </>

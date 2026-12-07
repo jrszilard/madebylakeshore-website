@@ -1,0 +1,83 @@
+/* The controls stay put. The cutout and its balloon never catch a click. */
+.mano-companion {
+  --mano-inset: max(.75rem, env(safe-area-inset-right));
+  --mano-bottom: max(.75rem, env(safe-area-inset-bottom));
+  --mano-size: 3.75rem;
+  height: calc(3rem + var(--mano-bottom)); /* last footer links can scroll clear */
+}
+.mano-controls, .mano-sprite {
+  position: fixed;
+  right: var(--mano-inset);
+  z-index: 30; /* below the nav and the cart dialog */
+}
+.mano-controls {
+  bottom: var(--mano-bottom);
+  display: flex;
+  border: 2px solid #1a1a1a;
+  background: #fbf9f4;
+  box-shadow: 3px 3px #1a1a1a;
+}
+.mano-controls button {
+  @apply font-mono font-bold text-ft-ink;
+  min-height: 2rem;
+  padding: .3rem .65rem;
+  font-size: .7rem;
+  letter-spacing: .035em;
+}
+.mano-controls button + button { border-left: 2px solid #1a1a1a; }
+.mano-controls button:first-child:not(:only-child), .mano-controls button:hover { background: #ffd93d; }
+.mano-controls button:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 3px; }
+.mano-sprite {
+  pointer-events: none;
+  user-select: none;
+  bottom: calc(var(--mano-bottom) + 2.75rem);
+  width: var(--mano-size);
+  height: var(--mano-size);
+}
+.mano-sprite[data-at-desk] { visibility: hidden; }
+.mano-sprite[data-roaming] {
+  inset: 0 auto auto 0;
+  transform: translate3d(var(--mano-x), var(--mano-y), 0);
+  transition: transform 320ms ease-out;
+}
+.mano-cutout {
+  width: 100%; height: auto;
+  filter: drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 2px white) drop-shadow(1px 2px 0 #1a1a1a55);
+}
+.mano-speech {
+  position: absolute;
+  right: calc(100% + .5rem); bottom: .3rem;
+  width: min(14rem, calc(100vw - var(--mano-size) - 2.5rem));
+  padding: .55rem .7rem .65rem;
+  border: 2px solid #1a1a1a;
+  background: #fbf9f4;
+  color: #1a1a1a;
+  box-shadow: 3px 3px #1a1a1a;
+  font-size: .875rem; line-height: 1.4;
+}
+.mano-speech::after {
+  content: '';
+  position: absolute;
+  bottom: .85rem; right: -6px;
+  width: 10px; height: 10px;
+  background: inherit;
+  border-top: 2px solid #1a1a1a; border-right: 2px solid #1a1a1a;
+  transform: rotate(45deg);
+}
+.mano-sprite[data-bubble-side='right'] .mano-speech { left: calc(100% + .5rem); right: auto; }
+.mano-sprite[data-bubble-side='right'] .mano-speech::after { left: -6px; right: auto; transform: rotate(-135deg); }
+.mano-sprite[data-bubble-edge='top'] .mano-speech { top: .3rem; bottom: auto; }
+.mano-sprite[data-bubble-edge='top'] .mano-speech::after { top: .85rem; bottom: auto; }
+.mano-byline {
+  @apply font-mono font-bold uppercase;
+  display: block; color: #5c6e3a; font-size: .625rem; letter-spacing: .1em; margin-bottom: .2rem;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .mano-companion { --mano-size: 2.875rem; }
+  .mano-controls button { min-height: 44px; }
+  .mano-sprite { bottom: calc(var(--mano-bottom) + 3.4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mano-sprite[data-roaming] { transition: none; }
+}
+@media print { .mano-companion { display: none; } }
