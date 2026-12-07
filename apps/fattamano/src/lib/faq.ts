@@ -11,6 +11,15 @@ export const FAQ_SECTIONS: Array<{ id: FaqEntry['section']; eyebrow: string; tit
   { id: 'shipping', eyebrow: '03 / orders & shipping', title: 'Shipping, timing & returns' },
 ];
 
+// Keep this anchor stable: Merchant Center links directly to the public policy.
+export const returnPolicyFaq: FaqEntry = {
+  id: 'returns-damaged',
+  section: 'shipping',
+  question: 'How do U.S. returns and exchanges work?',
+  answer:
+    'U.S. customers can return or exchange new, unused items by mail within 30 days of delivery. Email hello@fattamano.com for a prepaid, printable return label. There’s no restocking fee. If something arrives damaged, send a photo and we’ll replace it or refund you.',
+};
+
 export const faqs: FaqEntry[] = [
   {
     id: 'what-is-fattamano',
@@ -68,13 +77,7 @@ export const faqs: FaqEntry[] = [
     answer:
       '3D-printed objects are made in small batches in New Hampshire and ship in 3–5 business days via USPS. In-stock stickers ship in 1–3 business days.',
   },
-  {
-    id: 'returns-damaged',
-    section: 'shipping',
-    question: 'What if something arrives damaged?',
-    answer:
-      'Email hello@fattamano.com within 30 days with a photo and we’ll replace it or refund you. A real human answers the inbox — we don’t make you argue with the bot.',
-  },
+  returnPolicyFaq,
   {
     id: 'checkout-and-ideas',
     section: 'shipping',

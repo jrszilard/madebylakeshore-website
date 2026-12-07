@@ -2,7 +2,7 @@ import { urlFor } from './sanity';
 import { formatPrice } from './format';
 import { getProductSpec, productMetaDescription } from './catalog';
 import type { FattamanoProduct, FattamanoSettings, SanityImageLike } from './types';
-import type { FaqEntry } from './faq';
+import { returnPolicyFaq, type FaqEntry } from './faq';
 
 export const SITE_URL = 'https://fattamano.com';
 export const SITE_NAME = 'fattamano';
@@ -40,10 +40,13 @@ export function merchantReturnPolicySchema() {
     applicableCountry: 'US',
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: 30,
+    merchantReturnLink: absoluteUrl(`/faq#${returnPolicyFaq.id}`),
+    itemCondition: 'https://schema.org/NewCondition',
     returnMethod: 'https://schema.org/ReturnByMail',
+    returnLabelSource: 'https://schema.org/ReturnLabelDownloadAndPrint',
     returnFees: 'https://schema.org/FreeReturn',
-    description:
-      'Contact hello@fattamano.com within 30 days of delivery for damaged, defective, or incorrect items.',
+    restockingFee: { '@type': 'MonetaryAmount', currency: 'USD', value: 0 },
+    description: returnPolicyFaq.answer,
   };
 }
 

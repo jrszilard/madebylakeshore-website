@@ -1,8 +1,8 @@
 import { formatPrice } from './format';
 import { getProductSpec, productMetaDescription } from './catalog';
 import { notes } from './notes';
-import { faqs } from './faq';
-import { absoluteUrl, CONTACT_EMAIL, productShippingCostCents, resolveUsShipping } from './seo';
+import { faqs, returnPolicyFaq } from './faq';
+import { absoluteUrl, productShippingCostCents, resolveUsShipping } from './seo';
 import type { FattamanoProduct, FattamanoSettings } from './types';
 
 function availabilityText(product: FattamanoProduct): string {
@@ -49,7 +49,7 @@ export function buildLlmsTxt(
     `- U.S. shipping: ${shipRate} flat rate; free automatically on U.S. orders of ${freeThreshold} or more.`,
     '- Turnaround: 3D-printed objects ship in 3–5 business days from New Hampshire; in-stock stickers ship in 1–3 business days.',
     '- Checkout: Stripe Checkout (secure; payment cards never touch fattamano servers).',
-    `- Returns & support: Email ${CONTACT_EMAIL} within 30 days for damaged, defective, or incorrect orders.`,
+    `- [Returns & exchanges](${absoluteUrl(`/faq#${returnPolicyFaq.id}`)}): ${returnPolicyFaq.answer}`,
     '',
     '## Live products',
     '',

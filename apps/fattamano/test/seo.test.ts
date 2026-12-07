@@ -115,6 +115,29 @@ describe('AEO & GEO helpers', () => {
     expect((stickerSchema.offers as any).shippingDetails.shippingRate.value).toBe('3.00');
   });
 
+  it('keeps the Merchant Center policy URL, offers and machine-readable copy aligned with the public FAQ', () => {
+    const entry = faqs.find((faq) => faq.id === 'returns-damaged');
+    expect(entry?.answer).toContain('return or exchange new, unused items by mail within 30 days of delivery');
+    expect(entry?.answer).toContain('prepaid, printable return label');
+    expect(entry?.answer).toContain('no restocking fee');
+    expect(entry?.answer).toContain('send a photo and we’ll replace it or refund you');
+
+    const policy = organizationSchema().hasMerchantReturnPolicy;
+    expect(policy).toMatchObject({
+      applicableCountry: 'US',
+      merchantReturnLink: 'https://fattamano.com/faq#returns-damaged',
+      merchantReturnDays: 30,
+      itemCondition: 'https://schema.org/NewCondition',
+      returnMethod: 'https://schema.org/ReturnByMail',
+      returnLabelSource: 'https://schema.org/ReturnLabelDownloadAndPrint',
+      returnFees: 'https://schema.org/FreeReturn',
+      restockingFee: { currency: 'USD', value: 0 },
+      description: entry?.answer,
+    });
+    expect(productSchema(sampleProducts[0], settings).offers?.hasMerchantReturnPolicy).toEqual(policy);
+    expect(buildLlmsTxt([], settings)).toContain(`[Returns & exchanges](${policy.merchantReturnLink}): ${policy.description}`);
+  });
+
   it('builds a valid Google Merchant XML feed for active products with accurate shipping & escaping', () => {
     const active = filterActiveProducts(sampleProducts);
     const xml = buildMerchantFeedXml(active, settings);
