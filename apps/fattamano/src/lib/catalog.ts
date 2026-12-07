@@ -5,6 +5,12 @@ export const ALL_PRODUCTS_DETAILED_QUERY = `*[_type == "fattamanoProduct"] | ord
   buyUrl, status, stock, dateAdded, featured, tags, seo
 }`;
 
+// New purchases need the current slug for retirement checks, but not images or editorial content.
+// Historical fulfillment continues to use the shared products-by-ID query.
+export const CHECKOUT_PRODUCTS_BY_IDS_QUERY = `*[_type == "fattamanoProduct" && _id in $ids]{
+  _id, title, slug, priceCents, status, stock
+}`;
+
 /**
  * Retired Real Fake Ads sticker SKUs. Filtered out of the storefront, sitemap,
  * llms.txt, and merchant feed even if legacy documents remain published in Sanity.

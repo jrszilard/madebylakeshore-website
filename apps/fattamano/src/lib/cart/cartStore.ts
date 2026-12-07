@@ -53,23 +53,33 @@ let state: CartState = { items: [] };
 const listeners = new Set<() => void>();
 
 function load(): CartState {
-  if (typeof localStorage === 'undefined') return { items: [] };
   try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as CartState) : { items: [] };
+    const raw = window.localStorage.getItem(KEY);
+    const items = raw && JSON.parse(raw)?.items;
+    // A malformed saved cart must not crash every cart island or charge a partial cart.
+    if (Array.isArray(items) && items.every((i) => i && typeof i.productId === 'string' && i.productId.trim() &&
+      typeof i.slug === 'string' && typeof i.title === 'string' && Number.isSafeInteger(i.priceCents) &&
+      Number.isInteger(i.qty) && i.qty > 0 && i.qty <= MAX_QTY)) return { items };
+    return { items: [] };
   } catch {
     return { items: [] };
   }
 }
 
-function persist() {
-  if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, JSON.stringify(state));
+// A page navigation needs a persisted cart. The drawer checks this before sending a buyer to checkout.
+export function saveCart(): boolean {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 if (typeof window !== 'undefined') {
   state = load();
   window.addEventListener('storage', (e) => {
-    if (e.key === KEY) {
+    if (e.key === KEY || e.key === null) {
       state = load();
       listeners.forEach((l) => l());
     }
@@ -78,7 +88,7 @@ if (typeof window !== 'undefined') {
 
 export function dispatch(action: CartAction) {
   state = cartReducer(state, action);
-  persist();
+  saveCart();
   listeners.forEach((l) => l());
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../../lib/cart/useCart';
+import { saveCart } from '../../lib/cart/cartStore';
 import { cartThumb } from '../../lib/cart/cartImage';
 import { reportCartVisibility } from '../../lib/cart/visibility';
 import ManoSvg from '../ManoSvg';
@@ -15,6 +16,7 @@ export default function CartDrawer({
 }) {
   const { items, subtotalCents, dispatch } = useCart();
   const [open, setOpen] = useState(false);
+  const [storageError, setStorageError] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const empty = useRef(true);
@@ -181,7 +183,10 @@ export default function CartDrawer({
               <div className="mt-4 border border-dashed border-ft-smudge bg-white p-3 font-body text-xs leading-relaxed text-ft-smudge">
                 Secure Stripe checkout. AI helped build the store, but a real human in New Hampshire packs your box.
               </div>
-              <a href="/checkout" className="mt-4 block border-2 border-ft-ink bg-ft-shout text-center text-ft-paper font-display px-6 py-3 text-lg shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout">
+              {storageError && <p role="alert" className="mt-4 font-body text-sm text-ft-ink">This browser couldn’t save your cart. Allow site storage for fattamano, then try checkout again.</p>}
+              <a href="/checkout" onClick={(event) => {
+                if (!saveCart()) { event.preventDefault(); setStorageError(true); }
+              }} className="mt-4 block border-2 border-ft-ink bg-ft-shout text-center text-ft-paper font-display px-6 py-3 text-lg shadow-[4px_4px_0_#1A1A1A] hover:bg-ft-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ft-shout">
                 proceed to checkout →
               </a>
             </div>

@@ -7,9 +7,10 @@ import { orderClient, orderDocumentId } from '../../lib/server/orderStore';
 import { queries } from '@lakeshore/shared-ui/sanity';
 import { normalizeCartItems, buildOrderLines, cartSubtotalCents, BadCartError } from '../../lib/commerce/validateCart';
 import { allowedCountries } from '../../lib/commerce/shipping';
+import { CHECKOUT_PRODUCTS_BY_IDS_QUERY, filterActiveProducts } from '../../lib/catalog';
 import { optionalServerEnv } from '../../lib/server/env';
 import type Stripe from 'stripe';
-import type { ProductRow, FattamanoSettings } from '../../lib/types';
+import type { ProductRow, FattamanoSettings, SanitySlug } from '../../lib/types';
 
 const DEFAULT_RETURN_ORIGIN = 'https://fattamano.com';
 
@@ -54,8 +55,9 @@ export const POST: APIRoute = async ({ request }) => {
   // Authoritative product data (no CDN -> fresh stock). Prices/stock/status come
   // ONLY from this server-side read, never from the request body.
   const ids = items.map((i) => i.productId);
-  const rows = await sanityWriteFetch<ProductRow[]>(queries.fattamanoProductsByIds, { ids });
-  const { lines, unavailable } = buildOrderLines(items, rows);
+  const rows = await sanityWriteFetch<(ProductRow & { slug: SanitySlug })[]>(CHECKOUT_PRODUCTS_BY_IDS_QUERY, { ids });
+  // Apply catalog retirement only to new purchases, never to fulfillment of an existing order.
+  const { lines, unavailable } = buildOrderLines(items, filterActiveProducts(rows));
   if (unavailable.length) {
     return Response.json({ error: 'Some items are unavailable', unavailable }, { status: 409 });
   }
