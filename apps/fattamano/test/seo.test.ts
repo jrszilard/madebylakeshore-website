@@ -120,6 +120,8 @@ describe('AEO & GEO helpers', () => {
     const xml = buildMerchantFeedXml(active, settings);
     expect(xml).toContain('xmlns:g="http://base.google.com/ns/1.0"');
     expect(xml).toContain('<g:title>Golden Retriever Coat Hook</g:title>');
+    expect(xml).toContain('<g:product_type>Wall-Mounted Dog Coat &amp; Leash Hook</g:product_type>');
+    expect(xml).not.toContain('<g:google_product_category>');
     expect(xml).toContain('<g:price>20.00 USD</g:price>');
     expect(xml).toContain('<g:service>Free Standard U.S. Shipping</g:service>');
     expect(xml).toContain('<g:price>0.00 USD</g:price>');

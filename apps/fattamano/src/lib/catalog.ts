@@ -29,8 +29,6 @@ export interface ProductFaqItem {
 export interface ProductSpecProfile {
   /** Human-readable product category for Schema.org Product.category. */
   schemaCategory: string;
-  /** Google Product Taxonomy string for Google Merchant Center free listings. */
-  googleProductCategory: string;
   /** Material description for shoppers, schema, and shopping feeds. */
   material: string;
   /** Optional physical dimensions (millimeters + human-readable string). */
@@ -54,8 +52,6 @@ export interface ProductSpecProfile {
 export const PRODUCT_SPECS: Record<string, ProductSpecProfile> = {
   'golden-retriever-coat-hook': {
     schemaCategory: 'Wall-Mounted Dog Coat & Leash Hook',
-    googleProductCategory:
-      'Home & Garden > Household Supplies > Storage & Organization > Clothing & Closet Storage > Coat Hooks & Racks',
     material: 'Gold PLA (3D printed) + hand-set M4 brass insert',
     dimensions: {
       widthMm: 136,
@@ -99,8 +95,6 @@ export const PRODUCT_SPECS: Record<string, ProductSpecProfile> = {
   },
   'the-cloud-locally-hosted': {
     schemaCategory: '5-Bay 3D-Printed USB Flash Drive Holder & Desk Organizer',
-    googleProductCategory:
-      'Electronics > Electronics Accessories > Computer Accessories > USB Flash Drive Cases & Organizers',
     material: 'Squishy translucent 95A TPU body + press-fit blue PLA lettering',
     dimensions: {
       widthMm: 167,
@@ -146,7 +140,6 @@ export const PRODUCT_SPECS: Record<string, ProductSpecProfile> = {
 
 const STICKER_DEFAULT_SPEC: ProductSpecProfile = {
   schemaCategory: 'Die-Cut Vinyl Satirical Sticker',
-  googleProductCategory: 'Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts > Decorative Stickers',
   material: 'Durable adhesive-backed vinyl',
   fabrication: 'Small-batch satirical vinyl sticker, inspected and packed by hand in New Hampshire',
   inTheBox: '1 vinyl sticker packed flat in a protective mailer',
@@ -178,7 +171,6 @@ const STICKER_DEFAULT_SPEC: ProductSpecProfile = {
 
 const OBJECT_DEFAULT_SPEC: ProductSpecProfile = {
   schemaCategory: 'Small-Batch 3D-Printed Novelty Object',
-  googleProductCategory: 'Home & Garden > Decor',
   material: '3D-printed polymer, finished and packed in New Hampshire',
   fabrication: 'Machine-made in small batches in New Hampshire with Signor M.A.N.O.',
   inTheBox: '1 small-batch 3D-printed object packed by hand in New Hampshire',

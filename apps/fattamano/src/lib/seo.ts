@@ -386,7 +386,7 @@ export function buildMerchantFeedXml(
         `      <g:brand>${escapeXml(SITE_NAME)}</g:brand>`,
         '      <g:condition>new</g:condition>',
         '      <g:identifier_exists>false</g:identifier_exists>',
-        `      <g:google_product_category>${escapeXml(spec.googleProductCategory)}</g:google_product_category>`,
+        // Keep the shop's descriptive type; let Google assign its own taxonomy category.
         `      <g:product_type>${escapeXml(spec.schemaCategory)}</g:product_type>`,
         `      <g:material>${escapeXml(spec.material)}</g:material>`,
         `      <g:min_handling_time>${spec.handlingDays[0]}</g:min_handling_time>`,
